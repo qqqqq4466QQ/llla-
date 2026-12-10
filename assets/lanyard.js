@@ -1260,7 +1260,7 @@ function createLanyard(container, options) {
     applyRef.current = apply;
     resize();
 
-    return function destroy() {
+    function destroy() {
       alive = false;
       cancelAnimationFrame(raf);
       applyRef.current = null;
@@ -1279,6 +1279,12 @@ function createLanyard(container, options) {
       environment.dispose();
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+    }
+
+    return {
+      destroy: destroy,
+      apply: function () { if (applyRef.current) applyRef.current(); },
+      resize: resize
     };
 }
 

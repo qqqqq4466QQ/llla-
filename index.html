@@ -31,6 +31,15 @@
   #lanyard-stage{
     position:fixed;inset:0;
     z-index:2;
+    transition:transform .65s cubic-bezier(.34,1.3,.64,1), opacity .5s ease;
+    transform:translateY(0);
+    opacity:1;
+  }
+  /* 收起来：整块往上收走，和挂绳被拎走一样 */
+  #lanyard-stage.is-stowed{
+    transform:translateY(-108%);
+    opacity:0;
+    pointer-events:none;
   }
   #lanyard-stage canvas{
     display:block;width:100%;height:100%;
@@ -38,11 +47,49 @@
     touch-action:none;
   }
   #lanyard-stage canvas:active{cursor:grabbing}
+
+  /* 召出 / 收起 吊牌的按钮 */
+  #cardToggle{
+    position:fixed;left:50%;bottom:34px;transform:translateX(-50%);
+    z-index:5;
+    display:inline-flex;align-items:center;gap:9px;
+    padding:11px 20px;border-radius:999px;
+    font-family:"PingFang SC","Microsoft YaHei UI",sans-serif;
+    font-size:13px;letter-spacing:.04em;color:#e9f1fb;
+    background:rgba(12,18,28,.62);
+    border:1px solid rgba(180,215,255,.28);
+    backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 18px 40px -26px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.08);
+    cursor:pointer;
+    transition:transform .25s cubic-bezier(.34,1.3,.64,1), background .25s, border-color .25s, color .25s;
+  }
+  #cardToggle:hover{
+    transform:translateX(-50%) translateY(-2px);
+    background:rgba(20,30,45,.78);
+    border-color:rgba(190,225,255,.5);
+  }
+  #cardToggle svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #cardToggle .dot{
+    width:6px;height:6px;border-radius:50%;background:#bcdcff;
+    box-shadow:0 0 10px rgba(188,220,255,.9);
+  }
+  @media (max-width:620px){
+    #cardToggle{bottom:22px;padding:10px 16px;font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #lanyard-stage{transition:none}
+  }
 </style>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
-  <div id="lanyard-stage" aria-label="linao 的名片"></div>
+  <div id="lanyard-stage" class="is-stowed" aria-label="linao 的名片"></div>
+
+  <button id="cardToggle" type="button" aria-pressed="false" aria-controls="lanyard-stage">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="15" rx="2"/><path d="M12 3v3"/><path d="M9.5 21h5"/></svg>
+    <span id="cardToggleText">看看名片</span>
+    <span class="dot" aria-hidden="true"></span>
+  </button>
 
   <script src="./assets/three.min.js"></script>
   <script src="./assets/galaxy.js"></script>
@@ -80,29 +127,82 @@
 
       /* ---------- 挂绳名片（ReactBits Lanyard 的原生移植） ---------- */
       var stage = document.getElementById("lanyard-stage");
-      if (stage && window.createLanyard) {
-        window.createLanyard(stage, {
-          frontImage: "./assets/card-front.png",
-          backImage: "./assets/card-back.png",
-          imageFit: "cover",
-          cardColor: "#ffffff",
-          orientation: "portrait",
-          finish: "glossy",
-          cornerRadius: 0.3,
-          size: 0.62,
-          anchor: "center",
-          strapLength: 0.52,
-          strapColor: "#1b2430",
-          strapWidth: 0.62,
-          metal: "silver",
-          gravity: 1,
-          damping: 0.5,
-          elasticity: 0.5,
-          breeze: 0.55,
-          interactive: true,
-          intro: !reduce
-        });
+      var toggle = document.getElementById("cardToggle");
+      var toggleText = document.getElementById("cardToggleText");
+      var lanyardHandle = null;
+
+      var CARD_OPTS = {
+        frontImage: "./assets/card-front.png",
+        backImage: "./assets/card-back.png",
+        imageFit: "cover",
+        cardColor: "#ffffff",
+        orientation: "portrait",
+        finish: "glossy",
+        cornerRadius: 0.3,
+        size: 0.5,
+        anchor: "center",
+        strapLength: 0.46,
+        strapColor: "#1b2430",
+        strapWidth: 0.62,
+        metal: "silver",
+        gravity: 1,
+        damping: 0.5,
+        elasticity: 0.5,
+        breeze: 0.55,
+        interactive: true,
+        intro: !reduce
+      };
+
+      function mountCard() {
+        if (lanyardHandle || !stage || !window.createLanyard) return;
+        lanyardHandle = window.createLanyard(stage, CARD_OPTS);
       }
+
+      function unmountCard() {
+        if (!lanyardHandle) return;
+        try { lanyardHandle.destroy(); } catch (e) {}
+        lanyardHandle = null;
+        stage.innerHTML = "";
+      }
+
+      /* ---------- 收起 / 召出 吊牌 ---------- */
+      var STOW_KEY = "linao-card-stowed";
+      var stowed = true;
+      try {
+        if (localStorage.getItem(STOW_KEY) === "0") stowed = false;
+      } catch (e) {}
+
+      function paintToggle() {
+        stage.classList.toggle("is-stowed", stowed);
+        if (toggleText) toggleText.textContent = stowed ? "看看名片" : "收起来";
+        if (toggle) {
+          toggle.setAttribute("aria-pressed", String(!stowed));
+          toggle.setAttribute("aria-label", stowed ? "召出吊牌名片" : "收起吊牌名片");
+        }
+      }
+
+      function applyState() {
+        if (stowed) {
+          // 先播收起动画，动画结束再真正销毁 WebGL，省电
+          unmountCard();
+        } else {
+          mountCard();
+        }
+        paintToggle();
+        try { localStorage.setItem(STOW_KEY, stowed ? "1" : "0"); } catch (e) {}
+      }
+
+      paintToggle();
+      if (!stowed) mountCard();
+
+      if (toggle) toggle.addEventListener("click", function () {
+        stowed = !stowed;
+        applyState();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !stowed) { stowed = true; applyState(); }
+      });
     })();
   </script>
 </body>
