@@ -16,42 +16,41 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b12'/%3E%3Ccircle cx='32' cy='34' r='14' fill='%23bcdcff'/%3E%3Ccircle cx='27' cy='33' r='2.2' fill='%230b1220'/%3E%3Ccircle cx='37' cy='33' r='2.2' fill='%230b1220'/%3E%3Cpath d='M28 39q4 3 8 0' stroke='%230b1220' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
 <title>linao的小窝</title>
 <style>
-  :root{ color-scheme: dark; }
+  :root{
+    color-scheme: dark;
+    --ink:#05070c;
+    --line:rgba(190,220,255,.28);
+    --ice:#bcdcff;
+    --ease-tear:cubic-bezier(.76,0,.24,1);
+  }
   html,body{
     margin:0;padding:0;height:100%;
-    background:#05070c;
+    background:var(--ink);
     overflow:hidden;
   }
+
+  /* ================= 星空 ================= */
   #sky{
-    position:fixed;inset:0;
-    display:block;width:100%;height:100%;
-    z-index:0;
+    position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0;
   }
-  /* 挂绳卡片的舞台：铺满，组件自己会把卡片放中间 */
+
+  /* ================= 吊牌舞台 ================= */
   #lanyard-stage{
-    position:fixed;inset:0;
-    z-index:2;
+    position:fixed;inset:0;z-index:2;
     transition:transform .65s cubic-bezier(.34,1.3,.64,1), opacity .5s ease;
-    transform:translateY(0);
-    opacity:1;
+    transform:translateY(0);opacity:1;
   }
-  /* 收起来：整块往上收走，和挂绳被拎走一样 */
   #lanyard-stage.is-stowed{
-    transform:translateY(-108%);
-    opacity:0;
-    pointer-events:none;
+    transform:translateY(-108%);opacity:0;pointer-events:none;
   }
   #lanyard-stage canvas{
-    display:block;width:100%;height:100%;
-    cursor:grab;
-    touch-action:none;
+    display:block;width:100%;height:100%;cursor:grab;touch-action:none;
   }
   #lanyard-stage canvas:active{cursor:grabbing}
 
-  /* 召出 / 收起 吊牌的按钮 */
+  /* ================= 召出按钮 ================= */
   #cardToggle{
-    position:fixed;left:50%;bottom:34px;transform:translateX(-50%);
-    z-index:5;
+    position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:5;
     display:inline-flex;align-items:center;gap:9px;
     padding:11px 20px;border-radius:999px;
     font-family:"PingFang SC","Microsoft YaHei UI",sans-serif;
@@ -60,23 +59,81 @@
     border:1px solid rgba(180,215,255,.28);
     box-shadow:0 18px 40px -26px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.08);
     cursor:pointer;
-    transition:transform .25s cubic-bezier(.34,1.3,.64,1), background .25s, border-color .25s, color .25s;
+    transition:transform .25s cubic-bezier(.34,1.3,.64,1), background .25s, border-color .25s;
   }
-  #cardToggle:hover{
-    transform:translateX(-50%) translateY(-2px);
-    background:rgba(18,28,42,.94);
-    border-color:rgba(190,225,255,.5);
-  }
+  #cardToggle:hover{transform:translateX(-50%) translateY(-2px);background:rgba(18,28,42,.94);border-color:rgba(190,225,255,.5)}
   #cardToggle svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  #cardToggle .dot{
-    width:6px;height:6px;border-radius:50%;background:#bcdcff;
-    box-shadow:0 0 10px rgba(188,220,255,.9);
+  #cardToggle .dot{width:6px;height:6px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px rgba(188,220,255,.9)}
+
+  /* ================= 开场：撕裂（浅底黑字） ================= */
+  #intro{
+    position:fixed;inset:0;z-index:50;overflow:hidden;
+    background:#eef3fb;
+    pointer-events:none;
   }
-  @media (max-width:620px){
-    #cardToggle{bottom:22px;padding:10px 16px;font-size:12.5px}
+  #intro.is-done{display:none}
+
+  .intro-panel{
+    position:absolute;top:0;bottom:0;width:50.3%;
+    background:#eef3fb;
+    overflow:hidden;will-change:transform;
   }
-  @media (prefers-reduced-motion:reduce){
-    #lanyard-stage{transition:none}
+  .intro-panel--left{left:0}
+  .intro-panel--right{right:0}
+
+  /* 字单独一层，压在两个面板上面 */
+  .intro-stage{
+    position:absolute;inset:0;z-index:3;
+    display:grid;place-items:center;
+    will-change:transform,opacity;
+  }
+
+  /* 巨号字 */
+  .intro-word{
+    position:relative;
+    font-family:"Bahnschrift","DIN Alternate","PingFang SC","Microsoft YaHei UI",sans-serif;
+    font-weight:900;font-size:clamp(62px,17vw,210px);line-height:.86;letter-spacing:-.03em;
+    color:#0b1119;text-transform:uppercase;
+    white-space:nowrap;will-change:transform,opacity;
+  }
+
+  /* 四角的小字，学参考站那种版式 */
+  .intro-corner{
+    position:absolute;z-index:3;
+    font-family:"Cascadia Mono","Consolas",monospace;
+    font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;
+    color:rgba(11,17,25,.55);
+  }
+  .intro-corner--tl{left:26px;top:22px}
+  .intro-corner--br{right:26px;bottom:22px}
+  .intro-corner--bl{left:26px;bottom:22px}
+  .intro-corner b{display:block;margin-top:6px;font-weight:400;color:rgba(11,17,25,.85);letter-spacing:.12em}
+
+  /* 中间那条缝 */
+  .intro-seam{
+    position:absolute;left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);
+    background:linear-gradient(180deg,transparent,rgba(11,17,25,.55),transparent);
+    opacity:.9;z-index:4;
+  }
+  .intro-seam::after{
+    content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;transform:translateX(-50%);
+    background:linear-gradient(90deg,transparent,rgba(160,200,255,.5),transparent);
+    filter:blur(6px);
+  }
+
+  /* 进度 */
+  .intro-meta{
+    position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;
+    display:flex;align-items:center;gap:14px;
+    font-family:"Cascadia Mono","Consolas",monospace;font-size:10px;letter-spacing:.24em;
+    color:rgba(11,17,25,.55);
+  }
+  .intro-bar{width:min(180px,34vw);height:1px;background:rgba(11,17,25,.18);overflow:hidden}
+  .intro-bar i{display:block;height:100%;width:0;background:#0b1119}
+  .intro-meta b{color:rgba(11,17,25,.9);font-weight:400}
+
+  @media (prefers-reduced-motion: reduce){
+    #intro{display:none}
   }
 </style>
 </head>
@@ -90,6 +147,27 @@
     <span class="dot" aria-hidden="true"></span>
   </button>
 
+  <!-- ================= 开场 ================= -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-panel intro-panel--left"></div>
+    <div class="intro-panel intro-panel--right"></div>
+    <div class="intro-seam" id="introSeam"></div>
+
+    <div class="intro-stage">
+      <div class="intro-word" id="introWord">LINAO</div>
+    </div>
+
+    <div class="intro-corner intro-corner--tl">linao 的小窝<b>STARFIELD</b></div>
+    <div class="intro-corner intro-corner--bl">2026<b>welcome</b></div>
+    <div class="intro-corner intro-corner--br">lilinaonb.dpdns.org<b>loading</b></div>
+
+    <div class="intro-meta">
+      <span>SPLIT</span>
+      <span class="intro-bar"><i id="introBar"></i></span>
+      <b id="introPct">000</b>
+    </div>
+  </div>
+
   <script src="./assets/three.min.js"></script>
   <script src="./assets/galaxy.js"></script>
   <script src="./assets/lanyard.js"></script>
@@ -98,33 +176,24 @@
       "use strict";
 
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var params = new URLSearchParams(location.search);
 
-      /* ---------- 星河背景 ---------- */
+      /* ---------- 星河 ---------- */
       var sky = document.getElementById("sky");
+      var skyHandle = null;
       if (sky && window.createGalaxy) {
-        window.createGalaxy(sky, document.body, {
-          density: 1.25,
-          hueShift: 210,
-          saturation: 0.1,
-          glowIntensity: 0.62,
-          starSize: 1.5,
-          flareIntensity: 1.25,
-          layers: 4,
-          speed: 1,
-          starSpeed: 0.55,
-          rotationSpeed: 0.12,
-          twinkleIntensity: 0.42,
-          repulsionStrength: 2.4,
-          mouseInteraction: !reduce,
-          mouseRepulsion: true,
-          clickWarp: true,
-          intro: !reduce,
-          transparent: true,
+        skyHandle = window.createGalaxy(sky, document.body, {
+          density: 1.25, hueShift: 210, saturation: 0.1,
+          glowIntensity: 0.62, starSize: 1.5, flareIntensity: 1.25,
+          layers: 4, speed: 1, starSpeed: 0.55, rotationSpeed: 0.12,
+          twinkleIntensity: 0.42, repulsionStrength: 2.4,
+          mouseInteraction: !reduce, mouseRepulsion: true, clickWarp: true,
+          intro: !reduce, transparent: true,
           starColors: ["#ffffff", "#dbe9fb", "#eef5ff"]
         });
       }
 
-      /* ---------- 挂绳名片（ReactBits Lanyard 的原生移植） ---------- */
+      /* ---------- 吊牌 ---------- */
       var stage = document.getElementById("lanyard-stage");
       var toggle = document.getElementById("cardToggle");
       var toggleText = document.getElementById("cardToggleText");
@@ -133,30 +202,17 @@
       var CARD_OPTS = {
         frontImage: "./assets/card-front.png",
         backImage: "./assets/card-back.png",
-        imageFit: "cover",
-        cardColor: "#ffffff",
-        orientation: "portrait",
-        finish: "glossy",
-        cornerRadius: 0.3,
-        size: 0.5,
-        anchor: "center",
-        strapLength: 0.46,
-        strapColor: "#1b2430",
-        strapWidth: 0.62,
-        metal: "silver",
-        gravity: 1,
-        damping: 0.5,
-        elasticity: 0.5,
-        breeze: 0.55,
-        interactive: true,
-        intro: !reduce
+        imageFit: "cover", cardColor: "#ffffff", orientation: "portrait",
+        finish: "glossy", cornerRadius: 0.3, size: 0.5, anchor: "center",
+        strapLength: 0.46, strapColor: "#1b2430", strapWidth: 0.62,
+        metal: "silver", gravity: 1, damping: 0.5, elasticity: 0.5,
+        breeze: 0.55, interactive: true, intro: !reduce
       };
 
       function mountCard() {
         if (lanyardHandle || !stage || !window.createLanyard) return;
         lanyardHandle = window.createLanyard(stage, CARD_OPTS);
       }
-
       function unmountCard() {
         if (!lanyardHandle) return;
         try { lanyardHandle.destroy(); } catch (e) {}
@@ -164,12 +220,9 @@
         stage.innerHTML = "";
       }
 
-      /* ---------- 收起 / 召出 吊牌 ---------- */
       var STOW_KEY = "linao-card-stowed";
       var stowed = true;
-      try {
-        if (localStorage.getItem(STOW_KEY) === "0") stowed = false;
-      } catch (e) {}
+      try { if (localStorage.getItem(STOW_KEY) === "0") stowed = false; } catch (e) {}
 
       function paintToggle() {
         stage.classList.toggle("is-stowed", stowed);
@@ -179,29 +232,97 @@
           toggle.setAttribute("aria-label", stowed ? "召出吊牌名片" : "收起吊牌名片");
         }
       }
-
       function applyState() {
-        if (stowed) {
-          // 先播收起动画，动画结束再真正销毁 WebGL，省电
-          unmountCard();
-        } else {
-          mountCard();
-        }
+        if (stowed) unmountCard(); else mountCard();
         paintToggle();
         try { localStorage.setItem(STOW_KEY, stowed ? "1" : "0"); } catch (e) {}
       }
-
       paintToggle();
       if (!stowed) mountCard();
 
-      if (toggle) toggle.addEventListener("click", function () {
-        stowed = !stowed;
-        applyState();
-      });
-
+      if (toggle) toggle.addEventListener("click", function () { stowed = !stowed; applyState(); });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !stowed) { stowed = true; applyState(); }
       });
+
+      /* ---------- 开场：切片组装 → 遮罩撕裂 ---------- */
+      var intro = document.getElementById("intro");
+      var bar = document.getElementById("introBar");
+      var pct = document.getElementById("introPct");
+      var seam = document.getElementById("introSeam");
+
+      function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+
+      function finish() {
+        if (intro) intro.classList.add("is-done");
+      }
+
+      var played = false;
+      try { played = sessionStorage.getItem("linao-intro") === "1"; } catch (e) {}
+      var freeze = params.get("intro") === "freeze";
+
+      if (!intro || reduce || played) {
+        finish();
+      } else {
+        try { sessionStorage.setItem("linao-intro", "1"); } catch (e) {}
+
+        var word = document.getElementById("introWord");
+        var stageEl = intro.querySelector(".intro-stage");
+
+        // 字先轻轻浮上来
+        if (word) {
+          word.animate(
+            [{ opacity: 0, transform: "translateY(18px) scale(.985)" },
+             { opacity: 1, transform: "translateY(0) scale(1)" }],
+            { duration: 780, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }
+          );
+        }
+
+        var LOAD_MS = 900;
+        var HOLD_MS = 220;
+        var TEAR_MS = 950;
+        var t0 = performance.now();
+
+        function tick(now) {
+          var p = Math.min(1, (now - t0) / LOAD_MS);
+          var v = easeOutExpo(p);
+          if (bar) bar.style.width = (v * 100).toFixed(1) + "%";
+          if (pct) pct.textContent = String(Math.round(v * 100)).padStart(3, "0");
+          if (p < 1) { requestAnimationFrame(tick); return; }
+          if (freeze) return;
+          setTimeout(tear, HOLD_MS);
+        }
+
+        function tear() {
+          if (stageEl) {
+            stageEl.animate(
+              [{ opacity: 1, transform: "translateY(0) scale(1)" },
+               { opacity: 0, transform: "translateY(-26px) scale(1.06)" }],
+              { duration: 520, easing: "cubic-bezier(.76,0,.24,1)", fill: "forwards" }
+            );
+          }
+
+          var left = intro.querySelector(".intro-panel--left");
+          var right = intro.querySelector(".intro-panel--right");
+
+          if (seam) {
+            seam.animate(
+              [{ opacity: 0.9 }, { opacity: 1, filter: "brightness(2)" }, { opacity: 0 }],
+              { duration: 700, easing: "ease-out", fill: "forwards" }
+            );
+          }
+
+          var opt = { duration: TEAR_MS, easing: "cubic-bezier(.76,0,.24,1)", fill: "forwards" };
+          var done = 0;
+          function onDone() { if (++done >= 2) setTimeout(finish, 40); }
+
+          if (left) left.animate([{ transform: "translateX(0)" }, { transform: "translateX(-101%)" }], opt).onfinish = onDone;
+          if (right) right.animate([{ transform: "translateX(0)" }, { transform: "translateX(101%)" }], opt).onfinish = onDone;
+          if (!left || !right) setTimeout(finish, TEAR_MS);
+        }
+
+        requestAnimationFrame(tick);
+      }
     })();
   </script>
 </body>
