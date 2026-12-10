@@ -16,20 +16,20 @@ html.gx-page body{background:transparent !important}
 .gx-veil{
   position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(120% 90% at 50% 0%,rgba(6,20,16,.22),rgba(4,14,11,.42) 58%,rgba(3,11,9,.74) 100%);
+    radial-gradient(120% 90% at 50% 0%,rgba(8,11,18,.22),rgba(6,9,15,.42) 58%,rgba(3,11,9,.74) 100%);
 }
 
 /* 顶栏：半透明玻璃，和首页一致 */
 html.gx-page .topbar{
   background:rgba(6,18,14,.62);
-  border-bottom-color:rgba(180,240,220,.1);
+  border-bottom-color:rgba(190,215,240,.1);
   backdrop-filter:blur(16px) saturate(1.15);
 }
-html.gx-page .brand-name{color:#eafaf4}
-html.gx-page .brand-name em{color:#8fe6c4}
-html.gx-page .crumb{color:rgba(200,230,220,.5)}
+html.gx-page .brand-name{color:#eef4fa}
+html.gx-page .brand-name em{color:#bcdcff}
+html.gx-page .crumb{color:rgba(205,222,238,.5)}
 html.gx-page .back-pill,
-html.gx-page .icon-btn{color:rgba(214,240,232,.8);border-color:rgba(180,240,220,.16)}
+html.gx-page .icon-btn{color:rgba(215,232,250,.8);border-color:rgba(190,215,240,.16)}
 html.gx-page .back-pill:hover{color:#fff;border-color:rgba(143,230,196,.6)}
 
 /* 页头的绿色渐隐掉，让星星透上来 */
@@ -58,8 +58,8 @@ html.gx-page .about-card,
 html.gx-page .note,
 html.gx-page .empty,
 html.gx-page .option{
-  background:rgba(10,28,23,.66) !important;
-  border-color:rgba(180,240,220,.14) !important;
+  background:rgba(12,16,25,.66) !important;
+  border-color:rgba(190,215,240,.14) !important;
   backdrop-filter:blur(14px) saturate(1.1);
   box-shadow:0 26px 60px -44px rgba(0,0,0,.9) !important;
 }
@@ -73,34 +73,34 @@ html.gx-page input[type="search"],
 html.gx-page textarea,
 html.gx-page .upload-fields input,
 html.gx-page .qmodal-box{
-  background:rgba(8,24,19,.72) !important;
-  border-color:rgba(180,240,220,.16) !important;
-  color:#e6f3ee !important;
+  background:rgba(10,14,22,.72) !important;
+  border-color:rgba(190,215,240,.16) !important;
+  color:#e9eef6 !important;
 }
-html.gx-page .qmodal-box{background:rgba(9,26,21,.94) !important}
+html.gx-page .qmodal-box{background:rgba(11,15,24,.94) !important}
 
 /* 文字颜色（深色下本来就有的变量，这里兜个底） */
-html.gx-page body{color:#e6f3ee}
+html.gx-page body{color:#e9eef6}
 html.gx-page .section-head h2,
 html.gx-page .panel-head h2,
 html.gx-page .post-body h2,
-html.gx-page article h2{color:#eafaf4}
+html.gx-page article h2{color:#eef4fa}
 html.gx-page .card p,
 html.gx-page .post-body p,
 html.gx-page article,
 html.gx-page .note,
-html.gx-page .empty{color:#a9c6bd}
+html.gx-page .empty{color:#a9b6c6}
 
 /* 页脚 */
-html.gx-page .footer{border-top-color:rgba(180,240,220,.1);color:rgba(170,200,190,.55)}
-html.gx-page .footer .sig{color:#a9c6bd}
+html.gx-page .footer{border-top-color:rgba(190,215,240,.1);color:rgba(185,200,220,.55)}
+html.gx-page .footer .sig{color:#a9b6c6}
 
 /* 相册灯箱、toast 保持原样即可 */
 
 /* 文章正文：加一块玻璃底板，长文更好读 */
 html.gx-page article{
-  background:rgba(8,24,19,.55);
-  border:1px solid rgba(180,240,220,.12);
+  background:rgba(10,14,22,.55);
+  border:1px solid rgba(190,215,240,.12);
   border-radius:22px;
   padding:30px 30px 34px;
   backdrop-filter:blur(8px);

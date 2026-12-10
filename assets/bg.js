@@ -35,8 +35,8 @@
 
   window.createGalaxy(canvas, document.body, {
     density: 1.15,
-    hueShift: 148,
-    saturation: 0.22,
+    hueShift: 210,
+    saturation: 0.1,
     glowIntensity: 0.5,
     starSize: 1.35,
     flareIntensity: 1.1,
@@ -51,6 +51,6 @@
     clickWarp: true,
     intro: !reduce,
     transparent: true,
-    starColors: ["#c9fbe6", "#8fe6c4", "#eafff7"]
+    starColors: ["#ffffff", "#dbe9fb", "#eef5ff"]
   });
 })();
