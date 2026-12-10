@@ -1,0 +1,110 @@
+/* =========================================================
+   全站统一背景：星河（Galaxy）
+   内页共用：固定画布 + 深色玻璃卡片
+   ========================================================= */
+
+/* 页面底色（没 WebGL 时的兜底） */
+html.gx-page{background:#071310}
+html.gx-page body{background:transparent !important}
+
+/* 星河画布：固定在内容后面 */
+.gx-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  display:block;z-index:-2;pointer-events:none;
+}
+/* 一层很淡的暗角，保证白字压得住 */
+.gx-veil{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 0%,rgba(6,20,16,.22),rgba(4,14,11,.42) 58%,rgba(3,11,9,.74) 100%);
+}
+
+/* 顶栏：半透明玻璃，和首页一致 */
+html.gx-page .topbar{
+  background:rgba(6,18,14,.62);
+  border-bottom-color:rgba(180,240,220,.1);
+  backdrop-filter:blur(16px) saturate(1.15);
+}
+html.gx-page .brand-name{color:#eafaf4}
+html.gx-page .brand-name em{color:#8fe6c4}
+html.gx-page .crumb{color:rgba(200,230,220,.5)}
+html.gx-page .back-pill,
+html.gx-page .icon-btn{color:rgba(214,240,232,.8);border-color:rgba(180,240,220,.16)}
+html.gx-page .back-pill:hover{color:#fff;border-color:rgba(143,230,196,.6)}
+
+/* 页头的绿色渐隐掉，让星星透上来 */
+html.gx-page .hero,
+html.gx-page .head{
+  background:transparent !important;
+  border:0;
+}
+html.gx-page .hero::before,
+html.gx-page .head::before{
+  display:none;
+}
+/* 页头底部那层收尾的暗压 */
+html.gx-page .wave{display:none}
+html.gx-page .hero,
+html.gx-page .head{
+  box-shadow:inset 0 -120px 90px -80px rgba(3,11,9,.9);
+}
+
+/* 卡片 / 面板：玻璃化 */
+html.gx-page .panel,
+html.gx-page .card,
+html.gx-page .post,
+html.gx-page .shot,
+html.gx-page .about-card,
+html.gx-page .note,
+html.gx-page .empty,
+html.gx-page .option{
+  background:rgba(10,28,23,.66) !important;
+  border-color:rgba(180,240,220,.14) !important;
+  backdrop-filter:blur(14px) saturate(1.1);
+  box-shadow:0 26px 60px -44px rgba(0,0,0,.9) !important;
+}
+
+/* 文本框 / 搜索框 */
+html.gx-page .field,
+html.gx-page .search input,
+html.gx-page .search-field,
+html.gx-page input[type="text"],
+html.gx-page input[type="search"],
+html.gx-page textarea,
+html.gx-page .upload-fields input,
+html.gx-page .qmodal-box{
+  background:rgba(8,24,19,.72) !important;
+  border-color:rgba(180,240,220,.16) !important;
+  color:#e6f3ee !important;
+}
+html.gx-page .qmodal-box{background:rgba(9,26,21,.94) !important}
+
+/* 文字颜色（深色下本来就有的变量，这里兜个底） */
+html.gx-page body{color:#e6f3ee}
+html.gx-page .section-head h2,
+html.gx-page .panel-head h2,
+html.gx-page .post-body h2,
+html.gx-page article h2{color:#eafaf4}
+html.gx-page .card p,
+html.gx-page .post-body p,
+html.gx-page article,
+html.gx-page .note,
+html.gx-page .empty{color:#a9c6bd}
+
+/* 页脚 */
+html.gx-page .footer{border-top-color:rgba(180,240,220,.1);color:rgba(170,200,190,.55)}
+html.gx-page .footer .sig{color:#a9c6bd}
+
+/* 相册灯箱、toast 保持原样即可 */
+
+/* 文章正文：加一块玻璃底板，长文更好读 */
+html.gx-page article{
+  background:rgba(8,24,19,.55);
+  border:1px solid rgba(180,240,220,.12);
+  border-radius:22px;
+  padding:30px 30px 34px;
+  backdrop-filter:blur(8px);
+}
+@media (max-width:620px){
+  html.gx-page article{padding:20px 16px 24px;border-radius:16px}
+}
