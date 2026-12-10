@@ -47,12 +47,28 @@ const QUOTE_RATE_LIMIT = 6;       // 每个 IP 每小时最多加几句
 const QUOTE_RATE_WINDOW = 3600;
 
 const DEFAULT_QUOTES = [
+  // 站点自己的那句，留着当开场
   { text: "晨光不问赶路人，时光不负有心人。", author: "微光" },
-  { text: "山有峰顶，海有彼岸，漫漫长途，终有回转。", author: "佚名" },
-  { text: "心里有光的人，走到哪里都不会太黑。", author: "佚名" },
-  { text: "把日子过成自己喜欢的样子，就是最好的活法。", author: "佚名" },
-  { text: "所有的波澜壮阔，最后都要回到细水长流。", author: "佚名" },
-  { text: "慢一点也没关系，路是自己一步步走出来的。", author: "佚名" }
+
+  // 中国古典
+  { text: "路漫漫其修远兮，吾将上下而求索。", author: "屈原《离骚》" },
+  { text: "千里之行，始于足下。", author: "老子《道德经》" },
+  { text: "长风破浪会有时，直挂云帆济沧海。", author: "李白《行路难》" },
+  { text: "纸上得来终觉浅，绝知此事要躬行。", author: "陆游《冬夜读书示子聿》" },
+  { text: "山重水复疑无路，柳暗花明又一村。", author: "陆游《游山西村》" },
+  { text: "问渠那得清如许，为有源头活水来。", author: "朱熹《观书有感》" },
+  { text: "天行健，君子以自强不息。", author: "《周易》" },
+  { text: "人生如逆旅，我亦是行人。", author: "苏轼《临江仙》" },
+  { text: "不积跬步，无以至千里。", author: "荀子《劝学》" },
+
+  // 外国
+  { text: "未经省察的人生不值得过。", author: "苏格拉底" },
+  { text: "如果冬天来了，春天还会远吗？", author: "雪莱《西风颂》" },
+  { text: "我们都在阴沟里，但仍有人仰望星空。", author: "王尔德" },
+  { text: "想象力比知识更重要。", author: "爱因斯坦" },
+  { text: "天空没有留下鸟的痕迹，但我已飞过。", author: "泰戈尔《飞鸟集》" },
+  { text: "书籍是人类进步的阶梯。", author: "高尔基" },
+  { text: "人不能两次踏进同一条河流。", author: "赫拉克利特" }
 ];
 
 /* ---------------- 工具 ---------------- */
@@ -101,20 +117,43 @@ function isAdmin(request, env) {
 }
 
 /* ---------------- 默认名言 ---------------- */
+// 种子 id 用「0 开头」的定长编号，保证排序时排在用户投稿（时间戳 id）前面
+function seedId(i) {
+  return String(i).padStart(4, "0") + "-seed";
+}
+
 async function ensureQuotes(env) {
   const listed = await env.GUESTBOOK.list({ prefix: "quote:", limit: 1 });
   if (listed.keys.length) return false;
   for (let i = 0; i < DEFAULT_QUOTES.length; i++) {
     const q = DEFAULT_QUOTES[i];
-    const id = String(1000 + i) + "-seed";
-    await env.GUESTBOOK.put("quote:" + id, JSON.stringify({
-      id: id,
+    await env.GUESTBOOK.put("quote:" + seedId(i), JSON.stringify({
+      id: seedId(i),
       text: q.text,
       author: q.author,
       at: 0
     }));
   }
   return true;
+}
+
+// 把缺的默认名言补进去（可重复调用，不会覆盖已有的）
+async function seedMissing(env) {
+  let added = 0;
+  for (let i = 0; i < DEFAULT_QUOTES.length; i++) {
+    const id = seedId(i);
+    const exists = await env.GUESTBOOK.get("quote:" + id, "json");
+    if (exists) continue;
+    const q = DEFAULT_QUOTES[i];
+    await env.GUESTBOOK.put("quote:" + id, JSON.stringify({
+      id: id,
+      text: q.text,
+      author: q.author,
+      at: 0
+    }));
+    added++;
+  }
+  return added;
 }
 
 export default {
@@ -140,6 +179,13 @@ export default {
         const keys = listed.keys.map(function (k) { return k.name; }).sort().slice(0, limit);
         const items = await Promise.all(keys.map(function (k) { return env.GUESTBOOK.get(k, "json"); }));
         return json({ ok: true, total: items.filter(Boolean).length, quotes: items.filter(Boolean) }, 200, cors);
+      }
+
+      // 站长专用：把缺的默认名言补齐（重复调用安全）
+      if (path === "/api/quotes/seed" && method === "POST") {
+        if (!isAdmin(request, env)) return json({ ok: false, error: "forbidden" }, 403, cors);
+        const added = await seedMissing(env);
+        return json({ ok: true, added: added, totalDefaults: DEFAULT_QUOTES.length }, 200, cors);
       }
 
       if (path === "/api/quotes" && method === "POST") {
@@ -172,8 +218,7 @@ export default {
         return json({ ok: true, quote: record }, 201, cors);
       }
 
-      const quoteMatch = path.match(/^\/api\/quotes\/([^/]+)$/);
-      if (quoteMatch && method === "DELETE") {
+      const quoteMatch = path.match(/^\/api\/quotes\/([^/]+)$/);      if (quoteMatch && method === "DELETE") {
         if (!isAdmin(request, env)) return json({ ok: false, error: "forbidden" }, 403, cors);
         await env.GUESTBOOK.delete("quote:" + quoteMatch[1]);
         return json({ ok: true, deleted: quoteMatch[1] }, 200, cors);
