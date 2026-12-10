@@ -1019,6 +1019,7 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
     qModal.dataset.open = "true";
     document.documentElement.style.overflow = "hidden";
     qPaused = true;
+    updateQCount();
     setTimeout(function () { qTextIn.focus(); }, 40);
   }
   function closeQModal() {
