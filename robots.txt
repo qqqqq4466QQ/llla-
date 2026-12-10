@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lilinaonb.dpdns.org/sitemap.xml
