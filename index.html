@@ -25,41 +25,84 @@
   #sky{
     position:fixed;inset:0;
     display:block;width:100%;height:100%;
+    z-index:0;
   }
+  /* 挂绳卡片的舞台：铺满，组件自己会把卡片放中间 */
+  #lanyard-stage{
+    position:fixed;inset:0;
+    z-index:2;
+  }
+  #lanyard-stage canvas{
+    display:block;width:100%;height:100%;
+    cursor:grab;
+    touch-action:none;
+  }
+  #lanyard-stage canvas:active{cursor:grabbing}
 </style>
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="lanyard-stage" aria-label="linao 的名片"></div>
 
+  <script src="./assets/three.min.js"></script>
   <script src="./assets/galaxy.js"></script>
+  <script src="./assets/lanyard.js"></script>
   <script>
     (function () {
       "use strict";
-      var canvas = document.getElementById("sky");
-      if (!canvas || !window.createGalaxy) return;
 
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      window.createGalaxy(canvas, document.body, {
-        density: 1.25,
-        hueShift: 210,
-        saturation: 0.1,
-        glowIntensity: 0.62,
-        starSize: 1.5,
-        flareIntensity: 1.25,
-        layers: 4,
-        speed: 1,
-        starSpeed: 0.55,
-        rotationSpeed: 0.12,
-        twinkleIntensity: 0.42,
-        repulsionStrength: 2.4,
-        mouseInteraction: !reduce,
-        mouseRepulsion: true,
-        clickWarp: true,
-        intro: !reduce,
-        transparent: true,
-        starColors: ["#ffffff", "#dbe9fb", "#eef5ff"]
-      });
+      /* ---------- 星河背景 ---------- */
+      var sky = document.getElementById("sky");
+      if (sky && window.createGalaxy) {
+        window.createGalaxy(sky, document.body, {
+          density: 1.25,
+          hueShift: 210,
+          saturation: 0.1,
+          glowIntensity: 0.62,
+          starSize: 1.5,
+          flareIntensity: 1.25,
+          layers: 4,
+          speed: 1,
+          starSpeed: 0.55,
+          rotationSpeed: 0.12,
+          twinkleIntensity: 0.42,
+          repulsionStrength: 2.4,
+          mouseInteraction: !reduce,
+          mouseRepulsion: true,
+          clickWarp: true,
+          intro: !reduce,
+          transparent: true,
+          starColors: ["#ffffff", "#dbe9fb", "#eef5ff"]
+        });
+      }
+
+      /* ---------- 挂绳名片（ReactBits Lanyard 的原生移植） ---------- */
+      var stage = document.getElementById("lanyard-stage");
+      if (stage && window.createLanyard) {
+        window.createLanyard(stage, {
+          frontImage: "./assets/card-front.png",
+          backImage: "./assets/card-back.png",
+          imageFit: "cover",
+          cardColor: "#ffffff",
+          orientation: "portrait",
+          finish: "glossy",
+          cornerRadius: 0.3,
+          size: 0.62,
+          anchor: "center",
+          strapLength: 0.52,
+          strapColor: "#1b2430",
+          strapWidth: 0.62,
+          metal: "silver",
+          gravity: 1,
+          damping: 0.5,
+          elasticity: 0.5,
+          breeze: 0.55,
+          interactive: true,
+          intro: !reduce
+        });
+      }
     })();
   </script>
 </body>
