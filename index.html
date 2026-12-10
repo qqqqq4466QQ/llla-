@@ -557,12 +557,6 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
     </nav>
 
     <div class="topbar-right">
-      <div class="search-wrap" id="searchWrap" data-open="false">
-        <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-        </button>
-        <input class="search-field" id="searchField" type="search" placeholder="搜内容…" aria-label="搜索站内内容" />
-      </div>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深色模式">
         <svg viewBox="0 0 24 24" aria-hidden="true" id="themeIcon"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
       </button>
@@ -631,11 +625,6 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
         我也来一句
       </button>
     </div>
-
-    <a class="scroll-hint" href="#latest">
-      向下滚动
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-    </a>
   </div>
 
   <div class="wave" aria-hidden="true">
@@ -657,80 +646,7 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
 </div>
 
 <!-- ================= 内容 ================= -->
-<main class="main">
-  <section class="section reveal" id="latest">
-    <div class="section-head">
-      <h2>最近在忙的小事</h2>
-      <span class="en">Latest</span>
-      <span class="line"></span>
-      <span class="note" id="resultNote">共 4 条</span>
-    </div>
-    <div class="cards" id="cards"></div>
-  </section>
-
-  <section class="section reveal" id="lab">
-    <div class="section-head">
-      <h2>压箱底的作品</h2>
-      <span class="en">Works</span>
-      <span class="line"></span>
-      <span class="note">一个可以拿在手里转的东西</span>
-    </div>
-    <article class="feature">
-      <div class="feature-copy">
-        <span class="kicker">DJI AIR 3S · 3D TEARDOWN LAB</span>
-        <h3>AIR 3S 三维拆解实验室</h3>
-        <p>
-          无人机的每一个零件都是代码实时生成的，没有导入任何模型文件。
-          拖一下就能转起来，点一下云台、电池、图传核心，它会自己散开，再点一次又装回去。
-        </p>
-        <div class="feature-actions">
-          <a class="btn btn--solid" href="./lab/" target="_blank" rel="noopener">
-            进去拆开看看
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg>
-          </a>
-          <a class="btn btn--ghost" href="./lab/?exploded=1" target="_blank" rel="noopener">直接看全部拆开</a>
-        </div>
-      </div>
-      <div class="feature-visual" aria-hidden="true">
-        <span class="ring"></span><span class="ring"></span><span class="ring"></span>
-        <span class="glyph">AIRFRAME · 09 MODULES</span>
-      </div>
-    </article>
-  </section>
-
-  <section class="section reveal" id="about">
-    <div class="section-head">
-      <h2>关于我</h2>
-      <span class="en">About</span>
-      <span class="line"></span>
-      <span class="note">随便看看，不用客气</span>
-    </div>
-    <div class="about">
-      <div class="about-card">
-        <h3>这个窝是怎么来的</h3>
-        <p>
-          一开始只是想放一个能转的 3D 模型，后来发现 Fun 的东西越攒越多，干脆搭成一个窝。
-          现在它是「作品 + 记录 + 一点点碎碎念」的组合，样子会慢慢变。
-        </p>
-        <p>
-          页面全部是手写 HTML / CSS / JS，没有框架、没有外部资源，打开就能跑。
-          想加新东西的时候，只要在这里多放一个入口就好。
-        </p>
-      </div>
-      <div class="about-card">
-        <h3>一些标签</h3>
-        <ul class="about-meta">
-          <li><i></i><span><b>在做什么</b>　前端、可视化、把无聊的东西做得好看一点</span></li>
-          <li><i></i><span><b>在学什么</b>　Three.js、排版、还有怎么把话说短</span></li>
-          <li><i></i><span><b>现在住哪</b>　lilinaonb.dpdns.org</span></li>
-          <li><i></i><span><b>想说的话</b>　有事留言板见，或者去实验室转转</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="footer">
+<footer class="footer" id="bottom">
   <p class="sig">以云为纸，以海为墨</p>
   <p>© 2026 linao的小窝 · 手写的每一行 · <a href="./lab/" target="_blank" rel="noopener">实验室</a></p>
 </footer>
@@ -766,105 +682,6 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var html = document.documentElement;
 
-  /* ---------------- 内容清单：加东西只改这里 ---------------- */
-  var POSTS = [
-    {
-      mark: "🎛",
-      tag: "实验室",
-      title: "AIR 3S 拆解实验室",
-      en: "3D TEARDOWN LAB",
-      desc: "无人机九个结构模块的三维拆解，程序化建模，点哪拆哪。",
-      date: "2026.11.03",
-      href: "./lab/",
-      go: "进去看看"
-    },
-    {
-      mark: "📓",
-      tag: "日志",
-      title: "小窝的第一份装修记录",
-      en: "BUILD LOG",
-      desc: "从一台要拆开的无人机，到云海首页、匿名留言板：中间推翻过一版设计，也换过一次后端。",
-      date: "2026.11.03",
-      href: "./posts/build-log/",
-      go: "读一读"
-    },
-    {
-      mark: "🖼",
-      tag: "相册",
-      title: "云与山的碎片",
-      en: "GALLERY",
-      desc: "随手放的照片都在这里，点开能看大图、左右键翻页。照片可以自己上传和删除，不用改代码。",
-      date: "2026.11.03",
-      href: "./gallery/",
-      go: "去看图"
-    },
-    {
-      mark: "✍",
-      tag: "博文",
-      title: "把想法写成字",
-      en: "POSTS",
-      desc: "技术笔记和一些碎碎念：程序化建模怎么做、坑是怎么踩的、后来怎么爬出来。",
-      date: "2026.11.02",
-      href: "./posts/",
-      go: "去读"
-    },
-    {
-      mark: "🔗",
-      tag: "友链",
-      title: "别人家的院子",
-      en: "FRIENDS",
-      desc: "喜欢的一些站，路过的时候可以去坐坐；想把你的窝也放上来，留言告诉我就好。",
-      date: "准备中",
-      soon: true
-    },
-    {
-      mark: "✉",
-      tag: "留言板",
-      title: "来都来了，说句话吧",
-      en: "GUESTBOOK",
-      desc: "不用注册、不用登录，写上名字就能留。匿名留言，谁都能说两句。",
-      date: "2026.11.03",
-      href: "./guestbook/",
-      go: "去留言"
-    }
-  ];
-
-  /* ---------------- 卡片渲染 ---------------- */
-  var cards = $("#cards");
-  function renderCards(list) {
-    if (!list.length) {
-      cards.innerHTML = '<div class="card card--soon" style="grid-column:1/-1;text-align:center;padding:40px 20px">' +
-        '<p style="font-size:13px">没有找到相关的内容，换个词试试？</p></div>';
-    } else {
-      cards.innerHTML = list.map(function (p) {
-        var inner =
-          '<div class="card-top">' +
-            '<span class="card-mark" aria-hidden="true">' + p.mark + '</span>' +
-            '<span class="card-tag">' + p.tag + '</span>' +
-          '</div>' +
-          '<h3>' + p.title + '</h3>' +
-          '<span class="en">' + p.en + '</span>' +
-          '<p>' + p.desc + '</p>' +
-          '<div class="card-foot">' +
-            (p.soon
-              ? '<span class="soon-pill">准备中 · まもなく</span>'
-              : '<span class="card-go">' + p.go +
-                '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 6l6 6-6 6"/></svg></span>') +
-            '<span class="card-date">' + p.date + '</span>' +
-          '</div>';
-
-        if (p.soon) {
-          return '<article class="card card--soon" data-soon="' + p.title + '">' + inner + '</article>';
-        }
-        var external = p.href.indexOf("http") === 0;
-        return '<a class="card" href="' + p.href + '"' +
-          (external ? ' target="_blank" rel="noopener"' : "") + ">" + inner + "</a>";
-      }).join("");
-    }
-    $("#resultNote").textContent = "共 " + list.length + " 条";
-  }
-  renderCards(POSTS);
-
   /* ---------------- 提示 ---------------- */
   var toastEl = $("#toast"), toastTimer = null;
   function toast(msg) {
@@ -874,39 +691,12 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
     toastTimer = setTimeout(function () { toastEl.dataset.show = "false"; }, 2200);
   }
 
-  document.addEventListener("click", function (e) {
-    var soon = e.target.closest("[data-soon]");
-    if (soon) { toast("「" + soon.dataset.soon + "」还在准备，做好就放上来 ♡"); }
-  });
 
   $$("[data-todo]").forEach(function (btn) {
     btn.addEventListener("click", function (e) {
       if (btn.tagName === "A") e.preventDefault();
       toast(btn.dataset.todo + " 功能还没接上，先随便逛逛吧～");
     });
-  });
-
-  /* ---------------- 搜索 ---------------- */
-  var searchWrap = $("#searchWrap"), searchField = $("#searchField");
-  $("#searchBtn").addEventListener("click", function () {
-    var open = searchWrap.dataset.open === "true";
-    searchWrap.dataset.open = String(!open);
-    if (!open) { searchField.focus(); }
-    else { searchField.value = ""; renderCards(POSTS); }
-  });
-  searchField.addEventListener("input", function () {
-    var q = searchField.value.trim().toLowerCase();
-    if (!q) { renderCards(POSTS); return; }
-    renderCards(POSTS.filter(function (p) {
-      return (p.title + p.desc + p.tag + p.en).toLowerCase().indexOf(q) >= 0;
-    }));
-  });
-  searchField.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      searchWrap.dataset.open = "false";
-      searchField.value = "";
-      renderCards(POSTS);
-    }
   });
 
   /* ---------------- 主题 / 换肤 ---------------- */
@@ -970,31 +760,8 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  /* ---------------- 导航高亮 ---------------- */
-  var navLinks = $$("#nav .nav-link");
-  var sections = ["top", "latest", "lab", "about"].map(function (id) { return document.getElementById(id); });
-  if ("IntersectionObserver" in window) {
-    var navIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var id = en.target.id;
-        navLinks.forEach(function (a) {
-          var key = a.dataset.key;
-          var on = (id === "top" && key === "home") ||
-                   (id === "latest" && (key === "posts" || key === "stats" || key === "gallery" || key === "log")) ||
-                   (id === "lab" && key === "lab") ||
-                   (id === "about" && (key === "links" || key === "guestbook" || key === "me"));
-          if (on) a.classList.add("is-on");
-          else if (a.dataset.key !== "lab" || id !== "lab") a.classList.remove("is-on");
-        });
-      });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    sections.forEach(function (s) { if (s) navIO.observe(s); });
-  }
-
-  var heroEl = $("#top");
-
   /* ---------------- 银河背景（Galaxy） ---------------- */
+  var heroEl = $("#top");
   var galaxyHandle = null;
   (function initGalaxy() {
     var canvas = $("#galaxyCanvas");
