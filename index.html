@@ -15,173 +15,188 @@
 <link rel="canonical" href="https://lilinaonb.dpdns.org/" />
 <title>linao的小窝</title>
 <style>
-  :root{ color-scheme:dark; --ink:#05070c; --ice:#bcdcff; }
+  :root{color-scheme:dark;--ink:#05070c;--ice:#bcdcff;--paper:#eef3fb;--pgrid:clamp(16px,2.4vw,30px)}
   html,body{margin:0;padding:0;height:100%;background:var(--ink);overflow:hidden}
   body{font-family:"PingFang SC","Microsoft YaHei UI",sans-serif}
 
-  /* ================= 站点 ================= */
+  /* ===== 站点 ===== */
   #sky{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0}
-
-  #lanyard-stage{
-    position:fixed;inset:0;z-index:2;
-    transition:transform .65s cubic-bezier(.34,1.3,.64,1),opacity .5s ease;
-    transform:translateY(0);opacity:1;
-  }
+  #lanyard-stage{position:fixed;inset:0;z-index:2;transition:transform .65s cubic-bezier(.34,1.3,.64,1),opacity .5s ease}
   #lanyard-stage.is-stowed{transform:translateY(-108%);opacity:0;pointer-events:none}
   #lanyard-stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
   #lanyard-stage canvas:active{cursor:grabbing}
-
   #cardToggle{
     position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:5;
     display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:999px;
-    font-size:13px;letter-spacing:.04em;color:#e9f1fb;
-    background:rgba(10,16,26,.82);border:1px solid rgba(180,215,255,.28);
+    font-size:13px;letter-spacing:.04em;color:#e9f1fb;background:rgba(10,16,26,.82);
+    border:1px solid rgba(180,215,255,.28);cursor:pointer;
     box-shadow:0 18px 40px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);
-    cursor:pointer;transition:transform .25s cubic-bezier(.34,1.3,.64,1),background .25s,border-color .25s;
+    transition:transform .25s cubic-bezier(.34,1.3,.64,1),background .25s,border-color .25s;
   }
   #cardToggle:hover{transform:translateX(-50%) translateY(-2px);background:rgba(18,28,42,.94);border-color:rgba(190,225,255,.5)}
   #cardToggle svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   #cardToggle .dot{width:6px;height:6px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px rgba(188,220,255,.9)}
 
-  /* ================= 封面（撕开之后落在这） ================= */
-  #cover{
-    position:fixed;inset:0;z-index:40;
-    display:grid;place-items:center;
-    background:#0a0d14;
-    transition:opacity .7s ease, transform .7s cubic-bezier(.5,0,.2,1);
-  }
+  /* ===== 封面 ===== */
+  #cover{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0a0d14;
+         transition:opacity .7s ease,transform .7s cubic-bezier(.5,0,.2,1)}
   #cover.is-gone{opacity:0;transform:scale(1.04);pointer-events:none}
-  .cover-bg{
-    position:absolute;inset:-6%;
-    background-image:url("./assets/cover.jpg");
-    background-size:cover;background-position:center;
-    filter:blur(26px) saturate(.9) brightness(.55);
-    transform:scale(1.06);
-  }
-  .cover-bg::after{
-    content:"";position:absolute;inset:0;
-    background:radial-gradient(70% 60% at 50% 45%,rgba(8,12,20,.25),rgba(4,6,10,.86));
-  }
-
-  .cover-card{
-    position:relative;z-index:2;
-    width:min(560px,86vw);height:min(760px,84vh);
-    background:#f4f7fc;
-    border-radius:2px;
-    box-shadow:0 60px 120px -50px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.5);
-    padding:clamp(22px,4vw,42px);
-    display:flex;flex-direction:column;
-    color:#0b1119;
-  }
-  .cc-top,.cc-bottom{
-    display:flex;justify-content:space-between;align-items:baseline;
-    font-family:"Cascadia Mono","Consolas",monospace;font-size:10.5px;
-    letter-spacing:.22em;text-transform:uppercase;color:rgba(11,17,25,.5);
-  }
-  .cc-word{
-    flex:1;display:grid;place-items:center;
-    font-family:"Bahnschrift","DIN Alternate","PingFang SC",sans-serif;
-    font-weight:900;font-size:clamp(44px,9vw,96px);line-height:.86;letter-spacing:-.03em;
-    text-transform:uppercase;
-  }
-  .cc-sub{
-    margin:0 0 22px;text-align:center;font-size:13px;letter-spacing:.12em;
-    color:rgba(11,17,25,.55);
-  }
-  #enterBtn{
-    align-self:center;margin-bottom:26px;
-    display:inline-flex;align-items:center;gap:10px;
-    padding:13px 26px;border-radius:999px;border:1px solid rgba(11,17,25,.22);
-    background:#0b1119;color:#f2f7ff;font-size:13.5px;letter-spacing:.08em;
-    cursor:pointer;transition:transform .25s cubic-bezier(.34,1.3,.64,1),background .25s;
-  }
+  .cover-bg{position:absolute;inset:-6%;background-image:url("./assets/cover.jpg");
+            background-size:cover;background-position:center;filter:blur(22px) saturate(.9) brightness(.62);transform:scale(1.06)}
+  .cover-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(8,12,20,.2),rgba(4,6,10,.8))}
+  .cover-card{position:relative;z-index:2;width:min(520px,84vw);height:min(720px,82vh);background:#f6f9fd;
+    padding:var(--pgrid);display:flex;flex-direction:column;color:#0b1119;
+    box-shadow:0 60px 120px -50px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.5)}
+  .cc-top,.cc-bottom{display:flex;justify-content:space-between;align-items:baseline;
+    font-family:"Cascadia Mono","Consolas",monospace;font-size:10.5px;letter-spacing:.22em;
+    text-transform:uppercase;color:rgba(11,17,25,.5)}
+  .cc-word{flex:1;display:grid;place-items:center;font-family:"Bahnschrift","DIN Alternate","PingFang SC",sans-serif;
+    font-weight:900;font-size:clamp(42px,8.5vw,92px);line-height:.86;letter-spacing:-.03em;text-transform:uppercase}
+  .cc-sub{margin:0 0 22px;text-align:center;font-size:13px;letter-spacing:.12em;color:rgba(11,17,25,.55)}
+  #enterBtn{align-self:center;margin-bottom:26px;display:inline-flex;align-items:center;gap:10px;
+    padding:13px 26px;border-radius:999px;border:1px solid rgba(11,17,25,.22);background:#0b1119;color:#f2f7ff;
+    font-size:13.5px;letter-spacing:.08em;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.3,.64,1),background .25s}
   #enterBtn:hover{transform:translateY(-2px);background:#151d28}
   #enterBtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-  /* ================= 开场遮罩 ================= */
-  #intro{position:fixed;inset:0;z-index:50;pointer-events:none}
+  /* =========================================================
+     开场：照 Pesquera Diez (P10) 的结构
+     两条 50vh 的带子，各带一份卡片，中间 3vh 白缝
+     ========================================================= */
+  /* 遮罩底下就是那张照片，撕开看到的是照片（和原版一样：白卡片压在照片上） */
+  #intro{position:fixed;inset:0;z-index:50;background:#0a0d14;overflow:hidden;pointer-events:none}
+  #intro::before{
+    content:"";position:absolute;inset:0;
+    background-image:url("./assets/cover.jpg");
+    background-size:cover;background-position:center;
+    filter:blur(18px) saturate(.92) brightness(.62);
+    transform:scale(1.05);
+  }
+  #intro::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(70% 60% at 50% 45%,rgba(6,9,14,.18),rgba(3,5,8,.72));
+  }
   #intro.is-done{display:none}
 
-  .intro-content{
-    position:absolute;inset:0;
-    background:#eef3fb;
-    display:grid;place-items:center;
+  .sk_mask{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;z-index:2}
+
+  .sk_els{
+    position:absolute;left:0;width:100%;height:50vh;overflow:hidden;z-index:20;
+    --ymov:0vh;will-change:transform;
+  }
+  .sk_els_mov{position:absolute;inset:0;transform:translateY(var(--ymov));will-change:transform}
+
+  .sk_els.clone1{top:0;--ymov:0vh}
+  .sk_els.clone2{top:50vh;--ymov:-50vh}
+
+  .el{position:absolute;left:0;width:100%;height:100vh;display:flex;justify-content:center;align-items:center}
+  .clone1 .el{top:0}
+  .clone2 .el{top:0}
+
+  /* 卡片：白底、竖版、四角小字 */
+  .el_h{
+    position:relative;
+    width:min(48rem,86vw);height:min(80vh,760px);
+    background:#f6f9fd;
+    padding:var(--pgrid);
+    display:flex;flex-direction:column;justify-content:space-between;
     color:#0b1119;
+    box-shadow:0 0 0 1px rgba(255,255,255,.6);
   }
-  .in-word{
+
+  .ih-top,.ih-bot{display:flex;justify-content:space-between;align-items:flex-start;
+    font-family:"Cascadia Mono","Consolas",monospace;font-size:10.5px;letter-spacing:.22em;
+    text-transform:uppercase;color:rgba(11,17,25,.5)}
+  .ih-top b,.ih-bot b{display:block;margin-top:6px;font-weight:400;letter-spacing:.12em;color:rgba(11,17,25,.85)}
+  .ih-mid{display:grid;place-items:center;flex:1}
+  .ih-word{
     font-family:"Bahnschrift","DIN Alternate","PingFang SC",sans-serif;
-    font-weight:900;font-size:clamp(60px,16vw,200px);line-height:.86;letter-spacing:-.03em;
-    text-transform:uppercase;white-space:nowrap;
+    font-weight:900;font-size:clamp(40px,8vw,86px);line-height:.86;letter-spacing:-.03em;text-transform:uppercase;
   }
-  .in-mono{
-    position:absolute;
-    font-family:"Cascadia Mono","Consolas",monospace;font-size:10.5px;
-    letter-spacing:.26em;text-transform:uppercase;color:rgba(11,17,25,.5);
-  }
-  .in-tl{left:26px;top:22px}
-  .in-tl b{display:block;margin-top:6px;font-weight:400;color:rgba(11,17,25,.85);letter-spacing:.12em}
-  .in-tr{right:26px;top:22px;color:rgba(11,17,25,.85)}
-  .in-bl{left:26px;bottom:22px}
-  .in-br{right:26px;bottom:22px}
+  .ih-sub{margin-top:14px;font-size:12.5px;letter-spacing:.12em;color:rgba(11,17,25,.55)}
 
-  .in-meta{
-    position:absolute;left:50%;bottom:26px;transform:translateX(-50%);
-    display:flex;align-items:center;gap:14px;
-  }
-  .in-bar{display:block;width:min(180px,34vw);height:1px;background:rgba(11,17,25,.18);overflow:hidden}
-  .in-bar i{display:block;height:100%;width:0;background:#0b1119}
-  .in-meta b{font-weight:400;color:rgba(11,17,25,.9)}
+  /* 底部进度（只在下半张卡里显示） */
+  .ih-prog{display:flex;align-items:center;gap:12px;font-family:"Cascadia Mono",monospace;
+    font-size:10px;letter-spacing:.24em;color:rgba(11,17,25,.55)}
+  .ih-bar{width:min(150px,30vw);height:1px;background:rgba(11,17,25,.18);overflow:hidden}
+  .ih-bar i{display:block;height:100%;width:0;background:#0b1119}
+  .ih-prog b{font-weight:400;color:rgba(11,17,25,.9)}
 
-  /* 撕裂用的两半 */
-  .tear-half{
-    position:fixed;inset:0;z-index:60;will-change:transform;
-    background:#eef3fb;
-  }
-  .tear-half .intro-content{background:transparent}
-
-  @media (prefers-reduced-motion: reduce){
-    #intro{display:none}
-    #cover{transition:none}
-  }
+  @media (prefers-reduced-motion: reduce){#intro{display:none}}
 </style>
 </head>
 <body>
-  <!-- ============ 站点 ============ -->
+  <!-- ===== 站点 ===== -->
   <canvas id="sky" aria-hidden="true"></canvas>
   <div id="lanyard-stage" class="is-stowed" aria-label="linao 的名片"></div>
   <button id="cardToggle" type="button" aria-pressed="false" aria-controls="lanyard-stage">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="15" rx="2"/><path d="M12 3v3"/><path d="M9.5 21h5"/></svg>
-    <span id="cardToggleText">看看名片</span>
-    <span class="dot" aria-hidden="true"></span>
+    <span id="cardToggleText">看看名片</span><span class="dot" aria-hidden="true"></span>
   </button>
 
-  <!-- ============ 封面 ============ -->
+  <!-- ===== 封面 ===== -->
   <section id="cover">
     <div class="cover-bg" aria-hidden="true"></div>
     <div class="cover-card">
       <div class="cc-top"><span>linao 的小窝</span><span>01 / 03</span></div>
       <div class="cc-word">LINAO</div>
       <p class="cc-sub">星河漫游 · 手写的每一行</p>
-      <button id="enterBtn" type="button">
-        进入
+      <button id="enterBtn" type="button">进入
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </button>
       <div class="cc-bottom"><span>starfield</span><span>2026</span></div>
     </div>
   </section>
 
-  <!-- ============ 开场遮罩 ============ -->
-  <div id="intro" aria-hidden="true">
-    <div class="intro-content" id="introContent">
-      <div class="in-mono in-tl">linao 的小窝<b>STARFIELD</b></div>
-      <div class="in-mono in-tr">01 / 03</div>
-      <div class="in-word">LINAO</div>
-      <div class="in-mono in-bl">2026<b style="display:block;margin-top:6px;font-weight:400;color:rgba(11,17,25,.85)">welcome</b></div>
-      <div class="in-mono in-br">lilinaonb.dpdns.org</div>
-      <div class="in-meta in-mono"><span>SPLIT</span><span class="in-bar"><i id="introBar"></i></span><b id="introPct">000</b></div>
+  <!-- ===== 开场（上下两条带 + 中间白缝） ===== -->
+  <div id="intro">
+    <div class="sk_mask">
+      <div class="sk_els clone1">
+        <div class="sk_els_mov">
+          <div class="el">
+            <div class="el_h">
+              <div class="ih-top">
+                <span>linao 的小窝<b>STARFIELD</b></span>
+                <span>01 / 03</span>
+              </div>
+              <div class="ih-mid">
+                <div>
+                  <div class="ih-word">LINAO</div>
+                  <div class="ih-sub">星河漫游 · 手写的每一行</div>
+                </div>
+              </div>
+              <div class="ih-bot"><span>2026<b>welcome</b></span><span>lilinaonb.dpdns.org</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sk_els clone2">
+        <div class="sk_els_mov">
+          <div class="el">
+            <div class="el_h">
+              <div class="ih-top">
+                <span>linao 的小窝<b>STARFIELD</b></span>
+                <span>01 / 03</span>
+              </div>
+              <div class="ih-mid">
+                <div>
+                  <div class="ih-word">LINAO</div>
+                  <div class="ih-sub">星河漫游 · 手写的每一行</div>
+                </div>
+              </div>
+              <div class="ih-bot">
+                <span class="ih-prog">SPLIT<span class="ih-bar"><i id="introBar"></i></span><b id="introPct">000</b></span>
+                <span>loading</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
+  <script src="./assets/gsap.min.js"></script>
   <script src="./assets/three.min.js"></script>
   <script src="./assets/galaxy.js"></script>
   <script src="./assets/lanyard.js"></script>
@@ -211,7 +226,6 @@
       var toggle = document.getElementById("cardToggle");
       var toggleText = document.getElementById("cardToggleText");
       var lanyardHandle = null;
-
       var CARD = {
         frontImage: "./assets/card-front.png", backImage: "./assets/card-back.png",
         imageFit: "cover", cardColor: "#ffffff", orientation: "portrait",
@@ -229,11 +243,9 @@
         try { lanyardHandle.destroy(); } catch (e) {}
         lanyardHandle = null; stage.innerHTML = "";
       }
-
       var STOW = "linao-card-stowed";
       var stowed = true;
       try { if (localStorage.getItem(STOW) === "0") stowed = false; } catch (e) {}
-
       function paintToggle() {
         stage.classList.toggle("is-stowed", stowed);
         if (toggleText) toggleText.textContent = stowed ? "看看名片" : "收起来";
@@ -249,7 +261,6 @@
       }
       paintToggle();
       if (!stowed) mountCard();
-
       if (toggle) toggle.addEventListener("click", function () { stowed = !stowed; applyState(); });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !stowed) { stowed = true; applyState(); }
@@ -258,96 +269,73 @@
       /* ---------------- 封面 → 站点 ---------------- */
       var cover = document.getElementById("cover");
       var enterBtn = document.getElementById("enterBtn");
-
       function enterSite() {
         if (!cover || cover.classList.contains("is-gone")) return;
-        cover.classList.add("is-gone");
+        if (window.gsap) {
+          gsap.to(cover, {
+            opacity: 0, scale: 1.04, duration: .7, ease: "power2.inOut",
+            onComplete: function () { cover.style.display = "none"; }
+          });
+        } else {
+          cover.classList.add("is-gone");
+          setTimeout(function () { cover.style.display = "none"; }, 720);
+        }
         try { sessionStorage.setItem("linao-entered", "1"); } catch (e) {}
-        setTimeout(function () { cover.style.display = "none"; }, 760);
       }
-
       var entered = false;
       try { entered = sessionStorage.getItem("linao-entered") === "1"; } catch (e) {}
-      if (entered) { cover.style.display = "none"; }
-
+      if (entered) cover.style.display = "none";
       if (enterBtn) enterBtn.addEventListener("click", enterSite);
-      // 键盘也能进
       document.addEventListener("keydown", function (e) {
         if ((e.key === "Enter" || e.key === " ") && !entered) { entered = true; enterSite(); }
       });
 
-      /* ---------------- 开场：遮罩连同文字一起裂开 ---------------- */
+      /* ---------------- 开场：GSAP 时间线（照原版） ---------------- */
       var intro = document.getElementById("intro");
-      var content = document.getElementById("introContent");
-      var bar = document.getElementById("introBar");
-      var pct = document.getElementById("introPct");
 
-      function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
-
-      function dropIntro() {
-        if (intro) intro.classList.add("is-done");
-      }
+      function dropIntro() { if (intro) intro.classList.add("is-done"); }
 
       var played = false;
       try { played = sessionStorage.getItem("linao-intro") === "1"; } catch (e) {}
+      if (params.get("intro") === "skip") played = true;
       var freeze = params.get("intro") === "freeze";
 
-      // 两半：内容整体复制一份，各自用 clip-path 只露一半
-      function buildHalf(side) {
-        var half = document.createElement("div");
-        half.className = "tear-half";
-        half.style.clipPath = side === "l" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)";
-        var clone = content.cloneNode(true);
-        clone.id = "";
-        var barClone = clone.querySelector("#introBar");
-        var pctClone = clone.querySelector("#introPct");
-        if (barClone) { barClone.removeAttribute("id"); barClone.style.width = "100%"; }
-        if (pctClone) { pctClone.removeAttribute("id"); pctClone.textContent = "100"; }
-        half.appendChild(clone);
-        document.body.appendChild(half);
-        return half;
-      }
-
-      function tear() {
-        if (!intro || !content) { dropIntro(); return; }
-        if (reduce) { dropIntro(); return; }
-
-        var left = buildHalf("l");
-        var right = buildHalf("r");
-        dropIntro();
-
-        var opt = { duration: 980, easing: "cubic-bezier(.76,0,.24,1)", fill: "forwards" };
-        var done = 0;
-        function fin() {
-          if (++done >= 2) {
-            setTimeout(function () {
-              left.remove(); right.remove();
-            }, 40);
-          }
-        }
-        left.animate([{ transform: "translateX(0)" }, { transform: "translateX(-101%)" }], opt).onfinish = fin;
-        right.animate([{ transform: "translateX(0)" }, { transform: "translateX(101%)" }], opt).onfinish = fin;
-      }
-
-      if (params.get("intro") === "skip") played = true;
-      if (!intro || reduce || played) {
+      if (!intro || reduce || played || !window.gsap) {
         dropIntro();
       } else {
         try { sessionStorage.setItem("linao-intro", "1"); } catch (e) {}
 
-        var LOAD = 950, HOLD = 220;
-        var t0 = performance.now();
+        var bar = document.getElementById("introBar");
+        var pct = document.getElementById("introPct");
+        var counter = { v: 0 };
 
-        function tick(now) {
-          var p = Math.min(1, (now - t0) / LOAD);
-          var v = easeOutExpo(p);
-          if (bar) bar.style.width = (v * 100).toFixed(1) + "%";
-          if (pct) pct.textContent = String(Math.round(v * 100)).padStart(3, "0");
-          if (p < 1) { requestAnimationFrame(tick); return; }
-          if (freeze) return;
-          setTimeout(tear, HOLD);
+        var tl = gsap.timeline({ defaults: { ease: "power3.inOut" } });
+
+        // ① 计数 + 进度条：0 → 100
+        tl.to(counter, {
+          v: 100, duration: 1.15, ease: "power2.inOut",
+          onUpdate: function () {
+            var n = Math.round(counter.v);
+            if (pct) pct.textContent = String(n).padStart(3, "0");
+            if (bar) bar.style.width = n + "%";
+          }
+        }, 0);
+
+        // ② 卡片里的小字先淡入
+        tl.from(".ih-top, .ih-bot", { opacity: 0, y: 10, duration: .6, stagger: .08, ease: "power2.out" }, .1);
+        tl.from(".ih-word", { opacity: 0, y: 24, duration: .8, ease: "power3.out" }, .25);
+        tl.from(".ih-sub", { opacity: 0, y: 12, duration: .6, ease: "power2.out" }, .45);
+
+        // ③ 停一下，然后按原版的做法：上带往上、下带往下，各带走半张卡
+        tl.to(".clone1", { yPercent: -108, duration: 1.25, ease: "power3.inOut" }, "+=.18");
+        tl.to(".clone2", { yPercent: 108, duration: 1.25, ease: "power3.inOut" }, "<");
+
+        // ④ 撕完撤掉遮罩，露出封面
+        tl.add(function () { dropIntro(); }, "+=.02");
+
+        if (freeze) {
+          tl.pause(1.15);   // 撕裂前一瞬
         }
-        requestAnimationFrame(tick);
       }
     })();
   </script>
