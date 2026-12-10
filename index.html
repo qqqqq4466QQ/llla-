@@ -162,7 +162,15 @@ html[data-theme="dark"] .nav-link.is-on{color:var(--accent-soft)}
   background-image:var(--wallpaper,none);background-size:cover;background-position:center;
   opacity:0;transition:opacity .7s var(--ease);
 }
-.hero.has-wallpaper .wallpaper{opacity:.66;animation:kenburns 34s ease-in-out infinite alternate}
+.hero.has-wallpaper .wallpaper{opacity:.52;animation:kenburns 34s ease-in-out infinite alternate}
+.hero.has-wallpaper::before{
+  background:
+    radial-gradient(60% 40% at 22% 28%,rgba(127,214,180,.10),transparent 70%),
+    radial-gradient(50% 38% at 78% 18%,rgba(159,208,255,.08),transparent 72%),
+    linear-gradient(180deg,rgba(6,22,18,.46),rgba(6,22,18,.28) 42%,rgba(5,18,14,.78));
+}
+.hero.has-wallpaper .hero-quote{background:rgba(8,28,22,.62);border-color:rgba(226,244,237,.16)}
+.hero.has-wallpaper .hero-lead{color:rgba(232,247,240,.86)}
 @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
 .hero::before{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -442,8 +450,49 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
 }
 .about-meta b{color:var(--text);font-weight:600}
 
-/* 页脚 */
-.footer{
+/* 挂绳卡片（Lanyard 风格） */
+.lanyard{
+  position:absolute;top:-6px;right:7%;z-index:3;width:196px;
+  transform-origin:50% 0;transform:rotate(-7deg);
+  will-change:transform;pointer-events:none;
+  filter:drop-shadow(0 26px 34px rgba(0,0,0,.45));
+}
+.lanyard-strap{position:absolute;left:50%;top:0;transform:translateX(-50%);width:14px;height:126px;overflow:visible}
+.lanyard-strap path{stroke:rgba(206,244,228,.55);stroke-width:4;fill:none;stroke-linecap:round}
+.lanyard-strap path.edge{stroke:rgba(140,205,180,.32);stroke-width:1.4}
+.lanyard-card{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
+  margin-top:124px;padding:26px 16px 16px;border-radius:16px;
+  background:
+    linear-gradient(165deg,rgba(24,60,50,.94),rgba(9,28,23,.96));
+  border:1px solid rgba(168,240,210,.34);
+  box-shadow:inset 0 1px 0 rgba(200,245,225,.18),0 0 0 1px rgba(0,0,0,.25);
+  pointer-events:auto;cursor:grab;user-select:none;touch-action:none;
+}
+.lanyard-card:active{cursor:grabbing}
+.lc-hole{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:34px;height:8px;border-radius:6px;background:rgba(4,16,12,.9);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 0 0 1px rgba(168,240,210,.18);
+}
+.lc-avatar{
+  width:54px;height:54px;border-radius:50%;display:grid;place-items:center;margin-top:2px;
+  background:radial-gradient(circle at 40% 35%,#dff6ec,#9fe0c6 72%);
+  box-shadow:0 0 0 3px rgba(168,240,210,.18),0 8px 18px -10px rgba(0,0,0,.8);
+}
+.lc-avatar svg{width:40px;height:40px}
+.lc-name{font-size:13.5px;font-weight:800;letter-spacing:.03em;color:#f0fbf6;margin-top:2px}
+.lc-role{font-size:10px;letter-spacing:.14em;color:rgba(190,232,216,.62);text-transform:uppercase}
+.lc-code{
+  display:block;width:100%;height:16px;margin-top:10px;border-radius:4px;opacity:.5;
+  background:repeating-linear-gradient(90deg,rgba(220,250,238,.85) 0 2px,transparent 2px 4px,
+    rgba(220,250,238,.85) 4px 5px,transparent 5px 9px);
+}
+.lc-hint{font-size:9.5px;letter-spacing:.2em;color:rgba(190,232,216,.45);margin-top:6px}
+@media (max-width:1180px){.lanyard{display:none}}
+@media (prefers-reduced-motion:reduce){.lanyard{transform:rotate(-7deg)!important}}
+
+/* 页脚 */.footer{
   margin-top:20px;padding:34px 22px 46px;text-align:center;
   border-top:1px solid var(--line);color:var(--text-faint);font-size:12px;line-height:2;
 }
@@ -556,6 +605,25 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
 <!-- ================= 云海主视觉 ================= -->
 <section class="hero" id="top">
   <div class="wallpaper" aria-hidden="true"></div>
+
+  <!-- 挂绳卡片：可以拽着晃，松手自己荡回去 -->
+  <div class="lanyard" id="lanyard" aria-hidden="true">
+    <svg class="lanyard-strap" viewBox="0 0 12 130" preserveAspectRatio="none">
+      <path d="M6 0 L6 130" />
+      <path class="edge" d="M3 0 L3 130" />
+      <path class="edge" d="M9 0 L9 130" />
+    </svg>
+    <div class="lanyard-card" id="lanyardCard">
+      <span class="lc-hole"></span>
+      <span class="lc-avatar">
+        <svg viewBox="0 0 48 48"><path d="M13 16l3.5 10-8-4.5z" fill="#2b7f63"/><path d="M35 16l-3.5 10 8-4.5z" fill="#2b7f63"/><circle cx="24" cy="27" r="12" fill="#0e2621" opacity=".92"/><circle cx="19.5" cy="26" r="1.9" fill="#dcf7ec"/><circle cx="28.5" cy="26" r="1.9" fill="#dcf7ec"/><path d="M21 31.5q3 2.2 6 0" stroke="#dcf7ec" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>
+      </span>
+      <span class="lc-name">linao 的小窝</span>
+      <span class="lc-role">lin喵 · 云海森林</span>
+      <span class="lc-code" aria-hidden="true"></span>
+      <span class="lc-hint">拽我试试</span>
+    </div>
+  </div>
   <div class="clouds" aria-hidden="true">
     <span class="cloud cloud--1"></span>
     <span class="cloud cloud--2"></span>
@@ -1011,6 +1079,81 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
       toast("换了一张壁纸");
     });
   }
+
+  /* ---------------- 挂绳卡片：能拖，松手自己荡回去 ---------------- */
+  (function lanyard() {
+    var el = $("#lanyard"), card = $("#lanyardCard");
+    if (!el || !card) return;
+
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var L = 300;                                  // 等效摆长（像素）
+    var theta = -7 * Math.PI / 180, omega = 0;    // 角度 / 角速度
+    var dragging = false, startX = 0, startTheta = 0, lastTheta = theta, lastT = 0;
+
+    function apply() {
+      el.style.transform = "rotate(" + (theta * 180 / Math.PI).toFixed(2) + "deg)";
+    }
+    if (reduce) { apply(); return; }
+
+    var last = performance.now();
+    function tick(now) {
+      var dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (!dragging) {
+        omega += (-26 / L) * Math.sin(theta) * dt;   // 重力
+        omega *= 0.992;                              // 阻尼
+        theta += omega * dt;
+        if (Math.abs(theta) > 0.75) { theta = (theta > 0 ? 1 : -1) * 0.75; omega *= -0.35; }
+        apply();
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // 放着一会儿不动，就轻轻晃一下
+    setInterval(function () {
+      if (!dragging && !document.hidden && Math.abs(omega) < 0.03) {
+        omega += (Math.random() - 0.5) * 0.5;
+      }
+    }, 5200);
+
+    card.addEventListener("pointerdown", function (e) {
+      dragging = true;
+      card.style.cursor = "grabbing";
+      startX = e.clientX;
+      startTheta = theta;
+      lastTheta = theta;
+      lastT = performance.now();
+      try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+
+    card.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var target = startTheta + (e.clientX - startX) / L;
+      if (target > 0.8) target = 0.8;
+      if (target < -0.8) target = -0.8;
+
+      var now = performance.now();
+      var dt = Math.max((now - lastT) / 1000, 0.001);
+      omega = Math.max(-8, Math.min(8, (target - lastTheta) / dt * 0.55));
+
+      theta = target;
+      lastTheta = target;
+      lastT = now;
+      apply();
+    });
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      card.style.cursor = "grab";
+      omega = Math.max(-4, Math.min(4, omega));
+    }
+    card.addEventListener("pointerup", endDrag);
+    card.addEventListener("pointercancel", endDrag);
+    window.addEventListener("pointerup", endDrag);
+  })();
 
   /* ---------------- 首页名言：自动轮播 + 谁都能换/加 ---------------- */
   var QUOTE_API = "https://linao-guestbook.ningfu334.workers.dev";
