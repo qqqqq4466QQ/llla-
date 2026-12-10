@@ -156,7 +156,19 @@ html[data-theme="dark"] .nav-link.is-on{color:var(--accent-soft)}
   color:#eef7f3;
   padding:64px 22px 96px;
 }
-/* 壁纸层：照片压在渐变下面，慢速缩放，像真的壁纸 */
+/* 壁纸 / 银河背景层 */
+.galaxy-canvas{
+  position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-1;
+}
+.galaxy-canvas.is-on{opacity:1}
+/* 银河开着时，压暗上面那层罩子，不然星星被糊掉 */
+.hero.has-galaxy{background:radial-gradient(120% 92% at 50% 0%,#153a31 0%,#0f2a24 38%,#0a1f1a 68%,#061512 100%)}
+.hero.has-galaxy::before{
+  background:
+    radial-gradient(60% 45% at 24% 26%,rgba(127,214,180,.07),transparent 70%),
+    radial-gradient(52% 42% at 80% 16%,rgba(159,208,255,.05),transparent 72%),
+    linear-gradient(180deg,rgba(4,16,12,.42),rgba(4,16,12,.16) 42%,rgba(3,12,9,.68));
+}
 .hero .wallpaper{
   position:absolute;inset:-2%;z-index:-1;
   background-image:var(--wallpaper,none);background-size:cover;background-position:center;
@@ -604,6 +616,7 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
 
 <!-- ================= 云海主视觉 ================= -->
 <section class="hero" id="top">
+  <canvas class="galaxy-canvas" id="galaxyCanvas" aria-hidden="true"></canvas>
   <div class="wallpaper" aria-hidden="true"></div>
 
   <!-- 挂绳卡片：可以拽着晃，松手自己荡回去 -->
@@ -802,6 +815,7 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
   </form>
 </div>
 
+<script src="./assets/galaxy.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1036,7 +1050,40 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
     sections.forEach(function (s) { if (s) navIO.observe(s); });
   }
 
-  /* ---------------- 壁纸：拿相册里的照片当首页背景 ---------------- */
+  /* ---------------- 银河背景（Galaxy） ---------------- */
+  var galaxyHandle = null;
+  (function initGalaxy() {
+    var canvas = $("#galaxyCanvas");
+    if (!canvas || !window.createGalaxy) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    galaxyHandle = window.createGalaxy(canvas, heroEl || document.getElementById("top"), {
+      density: 1.25,
+      hueShift: 148,
+      saturation: 0.22,
+      glowIntensity: 0.62,
+      starSize: 1.5,
+      flareIntensity: 1.25,
+      layers: 4,
+      speed: 1,
+      starSpeed: 0.55,
+      rotationSpeed: 0.12,
+      twinkleIntensity: 0.42,
+      repulsionStrength: 2.4,
+      mouseInteraction: !reduce,
+      mouseRepulsion: true,
+      clickWarp: true,
+      intro: !reduce,
+      transparent: true,
+      starColors: ["#c9fbe6", "#8fe6c4", "#eafff7"]
+    });
+    if (galaxyHandle) {
+      canvas.classList.add("is-on");
+      (heroEl || document.getElementById("top")).classList.add("has-galaxy");
+    }
+  })();
+
+  /* ---------------- 壁纸：拿相册里的照片当首页背景（银河开着时先不用） ---------------- */
+  var WALLPAPER_ENABLED = !galaxyHandle;
   var WALL_API = "https://linao-guestbook.ningfu334.workers.dev";
   var WALL_KEY = "linao-wallpaper-id";
   var wallPool = [], wallIdx = -1;
@@ -1056,6 +1103,11 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
   }
 
   (function loadWallpapers() {
+    if (!WALLPAPER_ENABLED) {
+      var btn = $("#wallBtn");
+      if (btn) btn.style.display = "none";
+      return;
+    }
     fetch(WALL_API + "/api/photos?limit=50")
       .then(function (r) { return r.json(); })
       .then(function (d) {
