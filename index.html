@@ -20,7 +20,7 @@
 <title>linao的小窝</title>
 <style>
 /* =========================================================
-   linao 的小窝 · 云海森林风首页
+   linao 的小窝 · 星河风首页
    ========================================================= */
 :root{
   /* 森林 */
@@ -146,7 +146,7 @@ html[data-theme="dark"] .nav-link.is-on{color:var(--accent-soft)}
 }
 .search-wrap[data-open="true"] .search-field{width:170px;opacity:1;padding:0 4px}
 
-/* ================= 主视觉：云海 ================= */
+/* ================= 主视觉：星河 ================= */
 .hero{
   position:relative;isolation:isolate;overflow:hidden;
   min-height:clamp(520px,78vh,760px);
@@ -169,21 +169,6 @@ html[data-theme="dark"] .nav-link.is-on{color:var(--accent-soft)}
     radial-gradient(52% 42% at 80% 16%,rgba(159,208,255,.05),transparent 72%),
     linear-gradient(180deg,rgba(4,16,12,.42),rgba(4,16,12,.16) 42%,rgba(3,12,9,.68));
 }
-.hero .wallpaper{
-  position:absolute;inset:-2%;z-index:-1;
-  background-image:var(--wallpaper,none);background-size:cover;background-position:center;
-  opacity:0;transition:opacity .7s var(--ease);
-}
-.hero.has-wallpaper .wallpaper{opacity:.52;animation:kenburns 34s ease-in-out infinite alternate}
-.hero.has-wallpaper::before{
-  background:
-    radial-gradient(60% 40% at 22% 28%,rgba(127,214,180,.10),transparent 70%),
-    radial-gradient(50% 38% at 78% 18%,rgba(159,208,255,.08),transparent 72%),
-    linear-gradient(180deg,rgba(6,22,18,.46),rgba(6,22,18,.28) 42%,rgba(5,18,14,.78));
-}
-.hero.has-wallpaper .hero-quote{background:rgba(8,28,22,.62);border-color:rgba(226,244,237,.16)}
-.hero.has-wallpaper .hero-lead{color:rgba(232,247,240,.86)}
-@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
 .hero::before{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:
@@ -192,37 +177,9 @@ html[data-theme="dark"] .nav-link.is-on{color:var(--accent-soft)}
     radial-gradient(70% 50% at 50% 100%,rgba(8,23,20,.85),transparent 70%);
 }
 /* 云层 */
-.clouds{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.cloud{
-  position:absolute;border-radius:50%;filter:blur(34px);
-  background:radial-gradient(circle at 42% 38%,rgba(198,238,222,.28),rgba(126,190,168,.12) 58%,transparent 74%);
-  animation:drift 34s ease-in-out infinite alternate;
-}
-.cloud--1{width:46vw;height:20vw;left:-8vw;top:14%}
-.cloud--2{width:38vw;height:16vw;right:-6vw;top:26%;animation-duration:44s;animation-delay:-8s}
-.cloud--3{width:52vw;height:22vw;left:12vw;bottom:6%;opacity:.85;animation-duration:50s;animation-delay:-16s}
-.cloud--4{width:26vw;height:12vw;right:16vw;bottom:20%;opacity:.7;animation-duration:40s;animation-delay:-4s}
-.cloud--5{width:64vw;height:16vw;left:18vw;bottom:-6%;opacity:.6;filter:blur(42px);animation-duration:58s;animation-delay:-24s}
-@keyframes drift{from{transform:translate3d(-2vw,1vh,0) scale(1)}to{transform:translate3d(3vw,-1.5vh,0) scale(1.07)}}
 /* 底部雾带 */
-.fog{
-  position:absolute;left:0;right:0;bottom:0;height:36%;z-index:2;pointer-events:none;
-  background:linear-gradient(to top,rgba(226,244,237,.12),rgba(226,244,237,.035) 46%,transparent 100%);
-  mask-image:linear-gradient(to top,#000 12%,transparent 94%);
-  -webkit-mask-image:linear-gradient(to top,#000 12%,transparent 94%);
-}
 /* 雨丝 */
-.rain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;
-  background-image:repeating-linear-gradient(102deg,rgba(200,235,225,.16) 0 1px,transparent 1px 9px);
-  mask-image:radial-gradient(120% 90% at 50% 30%,#000 20%,transparent 82%);
-  -webkit-mask-image:radial-gradient(120% 90% at 50% 30%,#000 20%,transparent 82%);
-  animation:rainfall 1.6s linear infinite;
-}
-@keyframes rainfall{to{background-position:-14px 90px}}
 /* 颗粒 */
-.grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.05;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
-}
 
 .hero-inner{position:relative;z-index:2;text-align:center;max-width:760px;margin:0 auto}
 .hero-avatar{
@@ -558,7 +515,6 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
-  .rain{display:none}
 }
 </style>
 </head>
@@ -614,10 +570,9 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
   </div>
 </header>
 
-<!-- ================= 云海主视觉 ================= -->
+<!-- ================= 星河主视觉 ================= -->
 <section class="hero" id="top">
   <canvas class="galaxy-canvas" id="galaxyCanvas" aria-hidden="true"></canvas>
-  <div class="wallpaper" aria-hidden="true"></div>
 
   <!-- 挂绳卡片：可以拽着晃，松手自己荡回去 -->
   <div class="lanyard" id="lanyard" aria-hidden="true">
@@ -632,21 +587,11 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
         <svg viewBox="0 0 48 48"><path d="M13 16l3.5 10-8-4.5z" fill="#2b7f63"/><path d="M35 16l-3.5 10 8-4.5z" fill="#2b7f63"/><circle cx="24" cy="27" r="12" fill="#0e2621" opacity=".92"/><circle cx="19.5" cy="26" r="1.9" fill="#dcf7ec"/><circle cx="28.5" cy="26" r="1.9" fill="#dcf7ec"/><path d="M21 31.5q3 2.2 6 0" stroke="#dcf7ec" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>
       </span>
       <span class="lc-name">linao 的小窝</span>
-      <span class="lc-role">lin喵 · 云海森林</span>
+      <span class="lc-role">lin喵 · 星河漫游</span>
       <span class="lc-code" aria-hidden="true"></span>
       <span class="lc-hint">拽我试试</span>
     </div>
   </div>
-  <div class="clouds" aria-hidden="true">
-    <span class="cloud cloud--1"></span>
-    <span class="cloud cloud--2"></span>
-    <span class="cloud cloud--3"></span>
-    <span class="cloud cloud--4"></span>
-    <span class="cloud cloud--5"></span>
-  </div>
-  <div class="rain" aria-hidden="true"></div>
-  <div class="fog" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
 
   <div class="hero-inner">
     <div class="hero-avatar">
@@ -703,9 +648,6 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
 <!-- ================= 右侧挂件 ================= -->
 <div class="widgets">
   <div class="widget widget--clock" id="clock" title="现在的时间">--:--</div>
-  <button class="widget" id="wallBtn" type="button" title="换一张壁纸（用相册里的照片）" aria-label="换壁纸">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M21 16l-5-5-6 6"/></svg>
-  </button>
   <button class="widget" id="paletteBtn" type="button" title="换个主色" aria-label="更换主题色">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18h1.5a2 2 0 001.6-3.2 2 2 0 011.6-3.2H19a2 2 0 002-2A9 9 0 0012 3z"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
   </button>
@@ -1050,6 +992,8 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
     sections.forEach(function (s) { if (s) navIO.observe(s); });
   }
 
+  var heroEl = $("#top");
+
   /* ---------------- 银河背景（Galaxy） ---------------- */
   var galaxyHandle = null;
   (function initGalaxy() {
@@ -1081,56 +1025,6 @@ html[data-theme="dark"] .feature-copy .kicker{color:var(--accent-soft)}
       (heroEl || document.getElementById("top")).classList.add("has-galaxy");
     }
   })();
-
-  /* ---------------- 壁纸：拿相册里的照片当首页背景（银河开着时先不用） ---------------- */
-  var WALLPAPER_ENABLED = !galaxyHandle;
-  var WALL_API = "https://linao-guestbook.ningfu334.workers.dev";
-  var WALL_KEY = "linao-wallpaper-id";
-  var wallPool = [], wallIdx = -1;
-  var heroEl = $("#top");
-
-  function applyWall(i, persist) {
-    if (!wallPool.length) return;
-    wallIdx = ((i % wallPool.length) + wallPool.length) % wallPool.length;
-    var url = WALL_API + wallPool[wallIdx].url;
-    var probe = new Image();
-    probe.onload = function () {
-      document.documentElement.style.setProperty("--wallpaper", 'url("' + url + '")');
-      heroEl.classList.add("has-wallpaper");
-    };
-    probe.src = url;
-    if (persist) { try { localStorage.setItem(WALL_KEY, wallPool[wallIdx].id); } catch (e) {} }
-  }
-
-  (function loadWallpapers() {
-    if (!WALLPAPER_ENABLED) {
-      var btn = $("#wallBtn");
-      if (btn) btn.style.display = "none";
-      return;
-    }
-    fetch(WALL_API + "/api/photos?limit=50")
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || !d.ok || !d.photos || !d.photos.length) return;
-        wallPool = d.photos;
-        var saved = null;
-        try { saved = localStorage.getItem(WALL_KEY); } catch (e) {}
-        var start = -1;
-        for (var i = 0; i < wallPool.length; i++) if (wallPool[i].id === saved) start = i;
-        if (start < 0) start = Math.floor(Math.random() * wallPool.length);
-        applyWall(start, false);
-      })
-      .catch(function () { /* 没照片就用原来的绿色渐变 */ });
-  })();
-
-  var wallBtn = $("#wallBtn");
-  if (wallBtn) {
-    wallBtn.addEventListener("click", function () {
-      if (!wallPool.length) { toast("相册里还没有照片，先去传一张？"); return; }
-      applyWall(wallIdx + 1, true);
-      toast("换了一张壁纸");
-    });
-  }
 
   /* ---------------- 挂绳卡片：能拖，松手自己荡回去 ---------------- */
   (function lanyard() {
