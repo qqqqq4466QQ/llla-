@@ -205,48 +205,87 @@ body.is-admin .shot-del{display:grid}
   .wave svg{height:40px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* =========================================================
+   DriftWall：几排照片横向漂，方向/速度各不同
+   去掉了标题、说明、分类、计数这些字，只剩照片
+   ========================================================= */
+body{background:#05070c}
+main{padding:0}
+.wall{
+  position:fixed;inset:0;z-index:1;
+  display:flex;flex-direction:column;justify-content:center;
+  gap:clamp(8px,1.2vw,16px);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+}
+.wall-row{overflow:hidden;width:100%}
+.wall-row.r1{--h:min(27vh,44vw,300px);--ar:4/3}
+.wall-row.r2{--h:min(19vh,32vw,210px);--ar:3/2}
+.wall-row.r3{--h:min(23vh,38vw,250px);--ar:5/4}
+.wall-row.r4{--h:min(15vh,26vw,168px);--ar:16/9}
+@media (max-width:760px){
+  .wall-row.r1{--h:20vh}
+  .wall-row.r2{--h:14vh}
+  .wall-row.r3{--h:17vh}
+  .wall-row.r4{--h:11vh}
+  .wall{gap:10px}
+}
+.wall-track{
+  display:flex;gap:clamp(8px,1.2vw,16px);width:max-content;
+  animation:drift var(--dur,60s) linear infinite;
+  will-change:transform;
+}
+.wall-row[data-dir="right"] .wall-track{animation-direction:reverse}
+@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.wall:hover .wall-track{animation-play-state:paused}
+
+.wall-card{
+  position:relative;flex:none;overflow:hidden;
+  height:var(--h,240px);aspect-ratio:var(--ar,4/3);
+  border-radius:4px;background:#0b0f16;cursor:zoom-in;
+}
+.wall-card img{
+  display:block;width:100%;height:100%;object-fit:cover;
+  transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .4s;
+}
+.wall-card:hover img{transform:scale(1.045)}
+.wall-card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+}
+.wall-empty{
+  position:fixed;inset:0;display:grid;place-items:center;margin:0;
+  color:rgba(233,241,251,.4);font-size:13px;letter-spacing:.1em;
+}
+
+/* 左上返回 / 右上站长按钮：只有图标 */
+.nav-back,.nav-gear{
+  position:fixed;z-index:10;width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.14);border-radius:50%;
+  background:rgba(5,7,12,.55);color:#e9f1fb;cursor:pointer;
+  backdrop-filter:blur(8px);transition:border-color .25s,background .25s,transform .25s;
+}
+.nav-back{left:18px;top:16px}
+.nav-gear{right:18px;top:16px}
+.nav-back:hover,.nav-gear:hover{border-color:rgba(255,255,255,.4);background:rgba(12,17,26,.8);transform:translateY(-1px)}
+.nav-back svg,.nav-gear svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* 灯箱：只留图和控制按钮，不要标题/字数 */
+.lb-bar{display:none}
+.lb-stage{padding:0}
+.lb-img{max-width:96vw;max-height:92vh;border-radius:4px}
 </style>
 <link rel="stylesheet" href="/assets/gtext.css" />
-<link rel="stylesheet" href="/assets/bg.css" />
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="../" aria-label="回到首页">
-      <span class="brand-avatar" aria-hidden="true">
-        <svg viewBox="0 0 40 40"><circle cx="20" cy="23" r="11" fill="#e4f2ff"/><path d="M11 13l3 9-8-5z" fill="#eef7ff"/><path d="M29 13l-3 9 8-5z" fill="#eef7ff"/><circle cx="16" cy="23" r="1.7" fill="#090e15"/><circle cx="24" cy="23" r="1.7" fill="#090e15"/><path d="M17.5 27.5q2.5 2 5 0" stroke="#090e15" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
-      </span>
-      <span class="brand-name">linao<em>的小窝</em></span>
-    </a>
-    <span class="crumb">/ 相册</span>
-    <span class="spacer"></span>
-    <button class="icon-btn" id="adminBtn" type="button" aria-label="站长模式" title="站长模式：输入口令后可上传 / 删除照片">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 009 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1A1.6 1.6 0 004.6 9a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>
-    </button>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深色模式">
-      <svg viewBox="0 0 24 24" aria-hidden="true" id="themeIcon"></svg>
-    </button>
-    <a class="back-pill" href="../">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
-      回到首页
-    </a>
-  </div>
-</header>
-
-<section class="hero">
-  <div class="hero-inner">
-    <p class="kicker">Gallery · 相册</p>
-    <h1>云与山的碎片</h1>
-    <p>随手放的照片都在这里。<br />点开可以看大图，<kbd>←</kbd> <kbd>→</kbd> 能翻。</p>
-    <div class="tip"><span id="heroCount">0 张</span><span id="heroTags">—</span><span>点开可以放大</span></div>
-  </div>
-</section>
-<div class="wave" aria-hidden="true">
-  <svg viewBox="0 0 1440 72" preserveAspectRatio="none">
-    <path fill="var(--paper)" d="M0,34 C180,66 320,8 500,22 C680,36 780,68 960,56 C1140,44 1280,10 1440,26 L1440,72 L0,72 Z"/>
-  </svg>
-</div>
+<a class="nav-back" href="../" aria-label="回到首页">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
+</a>
+<button class="nav-gear" id="adminBtn" type="button" aria-label="站长模式" title="站长模式：上传 / 删除照片">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 009 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1A1.6 1.6 0 004.6 9a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>
+</button>
 
 <main>
   <!-- 站长面板：只有输入口令后才显示 -->
@@ -273,18 +312,8 @@ body.is-admin .shot-del{display:grid}
     <div class="queue" id="queue"></div>
   </section>
 
-  <div class="toolbar">
-    <div class="filters" id="filters" role="group" aria-label="按分类筛选"></div>
-    <span class="count" id="count"></span>
-  </div>
-
-  <div class="grid" id="grid"></div>
+  <div class="wall" id="wall" aria-label="相册：照片在漂"></div>
 </main>
-
-<footer class="footer">
-  <p class="sig">以云为纸，以海为墨</p>
-  <p>© 2026 LINAO VIRTUAL HOME · 相册</p>
-</footer>
 
 <div class="lightbox" id="lightbox" data-open="false" role="dialog" aria-modal="true" aria-label="查看大图">
   <div class="lb-stage">
@@ -322,24 +351,8 @@ body.is-admin .shot-del{display:grid}
   var adminToken = "";
   try { adminToken = localStorage.getItem(ADMIN_KEY) || ""; } catch (e) {}
 
-  /* ---------------- 主题 ---------------- */
-  var savedTheme = null, savedAccent = null;
-  try { savedTheme = localStorage.getItem(THEME_KEY); savedAccent = localStorage.getItem(ACCENT_KEY); } catch (e) {}
-  if (savedAccent && ["green", "pink", "blue"].indexOf(savedAccent) >= 0) html.dataset.accent = savedAccent;
-
-  var themeIcon = $("#themeIcon");
-  function paintIcon() {
-    themeIcon.innerHTML = html.dataset.theme === "dark"
-      ? '<path d="M20 14.5A8.5 8.5 0 019.5 4 9 9 0 1020 14.5z"/>'
-      : '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>';
-  }
-  html.dataset.theme = savedTheme === "dark" ? "dark" : "light";
-  paintIcon();
-  $("#themeBtn").addEventListener("click", function () {
-    html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
-    paintIcon();
-    try { localStorage.setItem(THEME_KEY, html.dataset.theme); } catch (e) {}
-  });
+  /* ---------------- 主题：这页只做深色 ---------------- */
+  html.dataset.theme = "dark";
 
   /* ---------------- 提示 ---------------- */
   var toastEl = $("#toast"), toastTimer = null;
@@ -387,10 +400,8 @@ body.is-admin .shot-del{display:grid}
         render();
       })
       .catch(function (err) {
-        $("#grid").innerHTML =
-          '<div class="empty" style="grid-column:1/-1"><span class="big">☁️</span>' +
-          "照片暂时读不出来…<br /><b>" + esc(String(err.message || err)) + "</b></div>";
-        $("#count").textContent = "离线";
+        $("#wall").innerHTML = '<p class="wall-empty">照片暂时读不出来</p>';
+        if (window.console) console.warn(err);
       });
   }
 
@@ -400,60 +411,43 @@ body.is-admin .shot-del{display:grid}
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  var state = { tag: "全部" };
   var visible = [];
 
-  function render() {
-    var tags = ["全部"];
-    photos.forEach(function (p) { if (tags.indexOf(p.tag) < 0) tags.push(p.tag); });
-    if (tags.indexOf(state.tag) < 0) state.tag = "全部";
+  /* 四排漂移墙：高度按视口走，比例/速度/方向各不相同 */
+  var ROWS = [
+    { key: "r1", dur: 86, dir: "left",  step: 0 },
+    { key: "r2", dur: 64, dir: "right", step: 2 },
+    { key: "r3", dur: 74, dir: "left",  step: 3 },
+    { key: "r4", dur: 56, dir: "right", step: 1 }
+  ];
 
-    $("#filters").innerHTML = tags.map(function (t) {
-      var n = t === "全部" ? photos.length : photos.filter(function (p) { return p.tag === t; }).length;
-      return '<button class="chip" type="button" data-tag="' + esc(t) + '" aria-pressed="' + (state.tag === t) + '">' +
-        esc(t) + '<span class="n">' + n + "</span></button>";
-    }).join("");
-
-    visible = photos.filter(function (p) { return state.tag === "全部" || p.tag === state.tag; });
-
-    if (!visible.length) {
-      $("#grid").innerHTML =
-        '<div class="empty" style="grid-column:1/-1"><span class="big">🖼</span>' +
-        (photos.length ? "这个分类还没有照片" :
-          "相册还是空的。<br /><b>点右上角齿轮</b>，输入口令就能往上传了") +
-        "</div>";
-    } else {
-      $("#grid").innerHTML = visible.map(function (p, i) {
-        var d = new Date(p.at);
-        var date = d.getFullYear() + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + ("0" + d.getDate()).slice(-2);
-        return (
-          '<article class="shot" data-id="' + esc(p.id) + '" data-i="' + i + '">' +
-            '<button class="shot-del" type="button" data-del="' + esc(p.id) + '" title="删除这张">' +
-              '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>' +
-            "</button>" +
-            '<a class="shot-open" href="' + esc(p.src) + '" target="_blank" rel="noopener">' +
-              '<img src="' + esc(p.src) + '" alt="' + esc(p.title) + '" loading="' + (i < 4 ? "eager" : "lazy") + '" />' +
-            "</a>" +
-            '<div class="shot-meta"><span><span class="shot-title">' + esc(p.title) + "</span>" +
-              '<span class="shot-sub">' + esc(p.tag) + " · " + date + "</span></span>" +
-              '<span class="shot-tag">' + esc(p.tag) + "</span></div>" +
-          "</article>"
-        );
-      }).join("");
-    }
-
-    var tagCount = tags.length - 1;
-    $("#count").textContent = "显示 " + visible.length + " / " + photos.length + " 张";
-    $("#heroCount").textContent = photos.length + " 张";
-    $("#heroTags").textContent = tagCount ? tagCount + " 个分类" : "还没有分类";
+  function cardHTML(p) {
+    return '<div class="wall-card" data-id="' + esc(p.id) + '" role="button" tabindex="0">' +
+      '<img src="' + esc(p.src) + '" alt="' + esc(p.title || "") + '" loading="lazy" />' +
+      '<button class="shot-del" type="button" data-del="' + esc(p.id) + '" title="删除这张">' +
+        '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>' +
+      "</button></div>";
   }
 
-  $("#filters").addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    state.tag = btn.dataset.tag;
-    render();
-  });
+  function render() {
+    visible = photos;
+    var wall = $("#wall");
+    if (!photos.length) {
+      wall.innerHTML = '<p class="wall-empty">还没有照片</p>';
+      return;
+    }
+    wall.innerHTML = ROWS.map(function (row) {
+      // 每排从不同照片、不同顺序开始，重复感弱一点
+      var seq = photos.slice(row.step % photos.length).concat(photos.slice(0, row.step % photos.length));
+      if (row.step % 2) seq = seq.slice().reverse();
+      var reps = Math.max(3, Math.ceil(12 / Math.max(1, seq.length)));
+      var items = [];
+      for (var k = 0; k < reps; k++) items = items.concat(seq);
+      var half = items.map(cardHTML).join("");
+      return '<div class="wall-row ' + row.key + '" data-dir="' + row.dir + '">' +
+        '<div class="wall-track" style="--dur:' + row.dur + 's">' + half + half + "</div></div>";
+    }).join("");
+  }
 
   /* ---------------- 灯箱 ---------------- */
   var lb = $("#lightbox"), lbImg = $("#lbImg"), current = 0;
@@ -476,12 +470,24 @@ body.is-admin .shot-del{display:grid}
     lb.dataset.open = "false";
     document.documentElement.style.overflow = "";
   }
-  $("#grid").addEventListener("click", function (e) {
+  function openById(id) {
+    var i = -1;
+    photos.forEach(function (p, k) { if (String(p.id) === String(id)) i = k; });
+    if (i >= 0) openLB(i);
+  }
+  $("#wall").addEventListener("click", function (e) {
     if (e.target.closest("[data-del]")) return;
-    var shot = e.target.closest(".shot");
-    if (!shot) return;
+    var card = e.target.closest(".wall-card");
+    if (!card) return;
     e.preventDefault();
-    openLB(Number(shot.dataset.i));
+    openById(card.dataset.id);
+  });
+  $("#wall").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var card = e.target.closest(".wall-card");
+    if (!card) return;
+    e.preventDefault();
+    openById(card.dataset.id);
   });
   $("#lbClose").addEventListener("click", closeLB);
   $("#lbPrev").addEventListener("click", function () { show(current - 1); });
@@ -678,7 +684,7 @@ body.is-admin .shot-del{display:grid}
   });
 
   /* ---------------- 删除 ---------------- */
-  $("#grid").addEventListener("click", function (e) {
+  $("#wall").addEventListener("click", function (e) {
     var btn = e.target.closest("[data-del]");
     if (!btn) return;
     e.preventDefault();
@@ -716,7 +722,5 @@ body.is-admin .shot-del{display:grid}
   load();
 })();
 </script>
-<script src="/assets/galaxy.js"></script>
-<script src="/assets/bg.js"></script>
 </body>
 </html>
