@@ -54,7 +54,7 @@ p, li, .card p, .post-body p, .cc-desc, .cc-sub, .hero-lead, .note, .empty{
 
 /* ---------- 黄底加载页：用深色渐变，别破坏原版那种黑白对比 ---------- */
 .ldr, .ldr *{
-  --gt-gradient: linear-gradient(90deg,#0b0b0b,#5a4a00,#0b0b0b,#3a3000,#0b0b0b);
+  --gt-gradient: linear-gradient(90deg,#08080f,#1d1450 26%,#0a0a14 50%,#3f1338 76%,#08080f);
 }
 .ldr_logo,
 .ldr_nm_el,
