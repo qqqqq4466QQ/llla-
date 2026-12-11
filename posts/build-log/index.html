@@ -71,13 +71,13 @@
 
     <h2>第一步：先有一个能转的东西</h2>
     <p>
-      最初做的是 <strong>AIR 3S 三维拆解实验室</strong>：一台用代码现场生成几何体的无人机，
-      点一下云台、电池、图传核心，它会自己飘出来。整页只有三个文件，<code>index.html</code>、<code>styles.css</code>、
-      <code>app.js</code>，加一份本地托管的 <code>three.min.js</code>。
+      最初做的是一台用代码现场生成几何体的无人机，点一下云台、电池、图传核心，它会自己飘出来。
+      整页只有三个文件，<code>index.html</code>、<code>styles.css</code>、<code>app.js</code>，
+      加一份本地托管的 <code>three.min.js</code>。后来这个项目下线了，机器拆掉，页面也删了。
     </p>
     <p>
-      它本身是个单页应用，只有根路径。/lab/ 这个目录是后来挪的——为了给导航页腾地方。
-      搬完之后所有相对路径（<code>./styles.css</code>、<code>./vendor/three.min.js</code>）都不用改，因为它们本来就是相对的。
+      它当时是个单页应用，只有根路径；搬目录的时候所有相对路径（<code>./styles.css</code>、<code>./vendor/three.min.js</code>）
+      都不用改，因为它们本来就是相对的。
     </p>
 
     <h2>第二步：第一版门面，樱花粉</h2>
@@ -86,11 +86,11 @@
       所有卡片都从一个数组里渲染出来，加内容就是加一条：
     </p>
     <pre><code>{
-  id: "air3s",
-  title: "AIR 3S 拆解实验室",
-  url: "./lab/",
-  tag: "3D 实验室",
-  emoji: "🚁",
+  id: "gallery",
+  title: "相册",
+  url: "./gallery/",
+  tag: "照片",
+  emoji: "🖼️",
   ready: true
 }</code></pre>
     <p>
@@ -151,8 +151,7 @@ GET    /api/health                 健康检查</code></pre>
     <table>
       <thead><tr><th>路径</th><th>是什么</th></tr></thead>
       <tbody>
-        <tr><td><code>/</code></td><td>云海首页，所有入口在这</td></tr>
-        <tr><td><code>/lab/</code></td><td>AIR 3S 三维拆解实验室</td></tr>
+        <tr><td><code>/</code></td><td>首页，所有入口在这</td></tr>
         <tr><td><code>/guestbook/</code></td><td>匿名留言板（Worker + KV）</td></tr>
         <tr><td><code>/gallery/</code></td><td>相册，点开能看大图</td></tr>
         <tr><td><code>/posts/</code></td><td>就是这里</td></tr>
@@ -175,9 +174,9 @@ GET    /api/health                 健康检查</code></pre>
       <span class="lbl">上一篇</span>
       <span class="ttl">已经是最早一篇了</span>
     </a>
-    <a class="next" href="../air3s-teardown/">
+    <a class="next empty" href="#" aria-disabled="true">
       <span class="lbl">下一篇</span>
-      <span class="ttl">用代码堆出来的无人机 →</span>
+      <span class="ttl">已经是最新一篇了</span>
     </a>
   </nav>
 </main>
