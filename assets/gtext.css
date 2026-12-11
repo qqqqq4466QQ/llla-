@@ -75,6 +75,8 @@ p, li, .card p, .post-body p, .cc-desc, .cc-sub, .hero-lead, .note, .empty{
     #070b16 0%, #16295e 14%, #2952c8 32%, #5b2bb0 50%,
     #a01a5c 68%, #3a1240 84%, #070b16 98%);
   --gt-body: linear-gradient(90deg,#3d4856,#2b3442,#3d4856);
+  /* CTA 专用：色阶少一点，小字上才顺，不出现跳色 */
+  --gt-cta: linear-gradient(90deg,#0d1730 0%,#22409f 36%,#5b2bb0 64%,#a01a5c 100%);
   --gt-scale: 180%;
 }
 .cover-card p,
@@ -90,15 +92,29 @@ p, li, .card p, .post-body p, .cc-desc, .cc-sub, .hero-lead, .note, .empty{
 .cover-card .cc-title{
   background-image: var(--gt-gradient);
   background-size: var(--gt-scale) 100%;
+  background-position: 0% 50%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
 
+/* CTA：字也吃同一套渐变（100% 宽正好一个字看全整段色阶） */
+.cover-card .cc-link-txt{
+  background-image: var(--gt-cta, var(--gt-gradient));
+  background-size: 100% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: gt-flow var(--gt-speed) linear infinite;
+}
+
 /* ---------- 无障碍：减少动效时停住但仍保留渐变 ---------- */
 @media (prefers-reduced-motion: reduce){
-  h1,h2,h3,h4,.brand-name,.cc-title,p,li,.ldr_logo,.ldr_nm_el,.ldr_pct{
+  h1,h2,h3,h4,.brand-name,.cc-title,p,li,.ldr_logo,.ldr_nm_el,.ldr_pct,
+  .cover-card .cc-link-txt,.cover-card .cc-link::after{
     animation: none;
     background-position: 0% 50%;
   }
@@ -106,7 +122,8 @@ p, li, .card p, .post-body p, .cc-desc, .cc-sub, .hero-lead, .note, .empty{
 
 /* ---------- 不支持 background-clip:text 的浏览器兜底 ---------- */
 @supports not ((-webkit-background-clip: text) or (background-clip: text)){
-  h1,h2,h3,h4,.brand-name,.cc-title,p,li,.ldr_logo,.ldr_nm_el,.ldr_pct{
+  h1,h2,h3,h4,.brand-name,.cc-title,p,li,.ldr_logo,.ldr_nm_el,.ldr_pct,
+  .cover-card .cc-link-txt{
     background: none !important;
     color: inherit;
     -webkit-text-fill-color: currentColor;
