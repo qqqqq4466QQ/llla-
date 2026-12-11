@@ -69,10 +69,13 @@ p, li, .card p, .post-body p, .cc-desc, .cc-sub, .hero-lead, .note, .empty{
   animation: gt-flow var(--gt-speed) linear infinite;
 }
 
-/* ---------- 白纸封面：渐变压到几乎看不出来（只在极近距离才有一点点色差） ---------- */
+/* ---------- 白纸封面：深色渐变（深墨蓝 → 电光蓝 → 紫 → 洋红 → 深墨蓝） ---------- */
 .cover-card{
-  --gt-gradient: linear-gradient(90deg,#1b2637,#1f2a3b,#1b2637,#212d40,#1b2637);
-  --gt-body: linear-gradient(90deg,#46505e,#424c59,#46505e);
+  --gt-gradient: linear-gradient(90deg,
+    #070b16 0%, #16295e 14%, #2952c8 32%, #5b2bb0 50%,
+    #a01a5c 68%, #3a1240 84%, #070b16 98%);
+  --gt-body: linear-gradient(90deg,#3d4856,#2b3442,#3d4856);
+  --gt-scale: 180%;
 }
 .cover-card p,
 .cover-card .cc-desc{
