@@ -73,18 +73,36 @@
     font-weight:900;letter-spacing:.02em;font-size:15px;
   }
   .brand span{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--dim);font-weight:400}
-  .nav nav{display:flex;gap:clamp(14px,2.2vw,34px)}
-  .nav nav a{
-    position:relative;color:var(--dim);text-decoration:none;
-    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
-    padding:6px 0;transition:color .25s;
+
+  /* ---------------- GooeyNav（ReactBits 那套的 2D 移植：胶囊高光会像液体一样流过去） ---------------- */
+  .gn{position:relative;--gn-pill:#f4f4f5;--gn-ink:#f4f4f5;--gn-muted:rgba(244,244,245,.6);--gn-active-ink:#0b0f16}
+  .gn-framed{padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.035);backdrop-filter:blur(10px) saturate(1.2)}
+  .gn-stage{position:relative;display:inline-flex}
+  .gn-list{display:flex;align-items:stretch;gap:2px;margin:0;padding:3px;list-style:none;position:relative;z-index:2}
+  .gn-list--active{
+    position:absolute;inset:0;z-index:3;pointer-events:none;
+    background:var(--gn-pill);color:var(--gn-active-ink);
+    clip-path:inset(0 0 100% 0);
   }
-  .nav nav a::after{
-    content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;
-    background:linear-gradient(90deg,#2952c8,#a01a5c);transition:right .35s var(--ease);
+  .gn-item{display:block}
+  /* gtext.css 会给所有 li 套渐变字（text-fill 透明），导航里必须按回普通文字 */
+  .gn-list li,.gn-list .gn-link{
+    background:none!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;
+    -webkit-text-fill-color:currentColor!important;animation:none!important;
   }
-  .nav nav a:hover,.nav nav a.is-active{color:var(--paper)}
-  .nav nav a:hover::after,.nav nav a.is-active::after{right:0}
+  .gn-link{
+    display:block;padding:8px 15px;border-radius:999px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;line-height:1;
+    color:var(--gn-muted);text-decoration:none;white-space:nowrap;
+    transition:color .25s var(--ease);
+  }
+  .gn-list--active .gn-link{color:var(--gn-active-ink)}
+  .gn-list--active.is-anim{filter:blur(.4px)}
+  .gn-list:not(.gn-list--active) .gn-item:hover .gn-link{color:var(--gn-ink)}
+  @media (max-width:760px){
+    .gn-link{padding:7px 10px;font-size:10px;letter-spacing:.12em}
+  }
 
   /* ---------------- 通用 section ---------------- */
   main{position:relative;z-index:1}
@@ -235,11 +253,21 @@
 
 <header class="nav" id="nav">
   <a class="brand" href="#home">LINAO <span>VIRTUAL HOME</span></a>
-  <nav aria-label="页面导航">
-    <a href="#about">关于</a>
-    <a href="#works">作品</a>
-    <a href="#journal">日志</a>
-    <a href="#end">联系</a>
+  <nav class="gn gn-framed" id="gn" aria-label="页面导航">
+    <div class="gn-stage">
+      <ul class="gn-list" id="gnList">
+        <li class="gn-item"><a class="gn-link" href="#about">关于</a></li>
+        <li class="gn-item"><a class="gn-link" href="#works">作品</a></li>
+        <li class="gn-item"><a class="gn-link" href="#journal">日志</a></li>
+        <li class="gn-item"><a class="gn-link" href="#end">联系</a></li>
+      </ul>
+      <ul class="gn-list gn-list--active" id="gnActive" aria-hidden="true">
+        <li class="gn-item"><span class="gn-link">关于</span></li>
+        <li class="gn-item"><span class="gn-link">作品</span></li>
+        <li class="gn-item"><span class="gn-link">日志</span></li>
+        <li class="gn-item"><span class="gn-link">联系</span></li>
+      </ul>
+    </div>
   </nav>
 </header>
 
@@ -367,9 +395,209 @@
   /* ---- 进度条 + 导航吸顶 + 当前区块 ---- */
   var bar = document.getElementById("bar");
   var nav = document.getElementById("nav");
-  var links = Array.prototype.slice.call(document.querySelectorAll(".nav nav a"));
+  var links = Array.prototype.slice.call(document.querySelectorAll("#gnList .gn-link"));
   var secs = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
   var ticking = false;
+
+  /* =========================================================
+     GooeyNav：胶囊高光 + 切换时甩出的小液滴
+     原理同 ReactBits 那版：几个"质量块"用弹簧互相追，
+     再按 SDF 把它们的并集描成路径，喂给 clip-path。
+     ========================================================= */
+  var gnRoot = document.getElementById("gn");
+  var gnStage = gnRoot ? gnRoot.querySelector(".gn-stage") : null;
+  var gnActive = document.getElementById("gnActive");
+  var gnItems = gnRoot ? Array.prototype.slice.call(document.getElementById("gnList").children) : [];
+  var GN = { particles: 14, spread: 52, travel: 0.5, wobble: 0.5, gooey: 0.5 };
+  var gnRects = [], gnTarget = 0, gnPills = new Map(), gnDrops = [], gnRaf = 0, gnLast = 0, gnLockUntil = 0;
+  var gnReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function cubic(a, b, c, d, t) { var u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; }
+  function easeTravel(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  function gnMeasure() {
+    if (!gnStage) return;
+    var box = gnStage.getBoundingClientRect();
+    gnRects = gnItems.map(function (el) {
+      var r = el.getBoundingClientRect();
+      return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
+    });
+  }
+  function gnPill(i) {
+    if (!gnPills.has(i)) gnPills.set(i, { mass: 0, scale: 0, v: 0, out: 0 });
+    return gnPills.get(i);
+  }
+  function gnShape(i, amount) {
+    var r = gnRects[i];
+    if (!r || amount <= 0.002) return null;
+    var h = r.h * Math.min(1.08, 0.42 + 0.58 * Math.sqrt(Math.max(0, amount)));
+    var w = Math.max(h, r.w * Math.pow(Math.max(0, amount), 0.75));
+    return { x: r.x + r.w / 2 - w / 2, y: r.y + r.h / 2 - h / 2, w: w, h: h };
+  }
+  function gnEmit(from, to) {
+    var src = gnPills.get(from), rect = gnRects[from];
+    if (!src || !rect || !gnRects[to]) return;
+    var avail = src.mass;
+    if (avail <= 0.002) return;
+    var n = Math.max(1, Math.round(GN.particles * avail));
+    for (var i = 0; i < n; i++) {
+      var mass = avail / n, ang = Math.random() * Math.PI * 2;
+      var burst = GN.spread * (0.6 + Math.random() * 0.7);
+      src.mass = Math.max(0, src.mass - mass);
+      gnDrops.push({
+        x: rect.x + rect.w / 2 + (Math.random() - 0.5) * rect.w * 0.5,
+        y: rect.y + rect.h / 2 + (Math.random() - 0.5) * rect.h * 0.3,
+        sx: rect.x + rect.w / 2, sy: rect.y + rect.h / 2,
+        cx1: rect.x + rect.w / 2 + Math.cos(ang) * burst * 0.7,
+        cy1: rect.y + rect.h / 2 + Math.sin(ang) * burst * 0.7,
+        mass: mass, t: 0, dur: GN.travel * (0.8 + Math.random() * 0.5),
+        size: 0.75 + Math.random() * 0.5, to: to
+      });
+    }
+  }
+  function gnPlan(d) {
+    var b = gnRects[d.to];
+    if (!b) return;
+    d.ex = b.x + b.w / 2; d.ey = b.y + b.h / 2;
+    d.cx2 = d.ex + (Math.random() - 0.5) * GN.spread * 1.4;
+    d.cy2 = d.ey - GN.spread * (0.3 + Math.random() * 0.5);
+  }
+  function gnRender() {
+    var base = gnRects[gnTarget] || gnRects[0];
+    var H = gnStage ? gnStage.clientHeight : 40;
+    var smooth = (base ? base.h : 36) * (0.18 + 0.5 * GN.gooey);
+    var boxes = [], blobs = [];
+    gnPills.forEach(function (s, i) {
+      var box = gnShape(i, s.scale);
+      if (box) boxes.push({ cx: box.x + box.w / 2, cy: box.y + box.h / 2, hw: box.w / 2, hh: box.h / 2 });
+    });
+    gnDrops.forEach(function (d) {
+      if (d.cx === undefined) return;
+      var r = 11 * d.size * Math.sin(Math.PI * clamp01(d.t * 1.05));
+      if (r > 0.4) blobs.push({ x: d.cx, y: d.cy, r: r });
+    });
+
+    var path;
+    if (boxes.length === 1 && !blobs.length) {
+      var b = boxes[0], r = Math.min(b.hw, b.hh);
+      var x = b.cx - b.hw, y = b.cy - b.hh, w = b.hw * 2, h = b.hh * 2;
+      path = "M" + (x + r) + "," + y + "H" + (x + w - r) + "A" + r + "," + r + " 0 0 1 " + (x + w) + "," + (y + r) +
+             "V" + (y + h - r) + "A" + r + "," + r + " 0 0 1 " + (x + w - r) + "," + (y + h) +
+             "H" + (x + r) + "A" + r + "," + r + " 0 0 1 " + x + "," + (y + h - r) +
+             "V" + (y + r) + "A" + r + "," + r + " 0 0 1 " + (x + r) + "," + y + "Z";
+    } else {
+      path = gnTrace(boxes, blobs, smooth) || "M0,0Z";
+    }
+    gnActive.style.clipPath = "path('" + path + "')";
+    gnActive.style.webkitClipPath = gnActive.style.clipPath;
+    void H;
+  }
+  function gnTrace(boxes, blobs, smooth) {
+    var W = gnStage.clientWidth, H = gnStage.clientHeight, parts = [], step = 1;
+    function sdBox(b, x, y) {
+      var r = Math.min(b.hw, b.hh);
+      var qx = Math.abs(x - b.cx) - b.hw + r, qy = Math.abs(y - b.cy) - b.hh + r;
+      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+    }
+    function field(x, y) {
+      var d = 1e5;
+      function merge(v) {
+        var hh = clamp01(0.5 + 0.5 * (v - d) / smooth);
+        d = v + (d - v) * hh - smooth * hh * (1 - hh);
+      }
+      for (var i = 0; i < boxes.length; i++) merge(sdBox(boxes[i], x, y));
+      for (var j = 0; j < blobs.length; j++) {
+        var b2 = blobs[j], v = Math.hypot(x - b2.x, y - b2.y) - b2.r;
+        if (v <= d + smooth) merge(v);
+      }
+      return d;
+    }
+    for (var y = 0; y < H; y++) {
+      var cy = y + 0.5, prev = field(0, cy), start = prev < 0 ? 0 : null;
+      for (var x = step; x <= W + step; x += step) {
+        var xx = Math.min(x, W), val = field(xx, cy);
+        if ((prev < 0) !== (val < 0)) {
+          var cross = x - step + (step * prev) / (prev - val);
+          if (val < 0) start = cross;
+          else if (start !== null) {
+            parts.push("M" + start.toFixed(1) + "," + y + "H" + cross.toFixed(1) + "V" + (y + 1) + "H" + start.toFixed(1) + "Z");
+            start = null;
+          }
+        }
+        prev = val;
+      }
+      if (start !== null) parts.push("M" + start.toFixed(1) + "," + y + "H" + W + "V" + (y + 1) + "H" + start.toFixed(1) + "Z");
+    }
+    return parts.join("");
+  }
+  function gnFrame(now) {
+    gnRaf = 0;
+    var dt = Math.min(0.05, (now - gnLast) / 1000 || 0);
+    gnLast = now;
+
+    for (var i = gnDrops.length - 1; i >= 0; i--) {
+      var d = gnDrops[i];
+      if (d.ex === undefined) gnPlan(d);
+      d.t += dt / d.dur;
+      if (d.t >= 1) {
+        var host = gnPill(d.to);
+        host.mass = Math.min(1, host.mass + d.mass);
+        gnDrops.splice(i, 1);
+        continue;
+      }
+      var e = easeTravel(d.t);
+      d.cx = cubic(d.sx, d.cx1, d.cx2, d.ex, e);
+      d.cy = cubic(d.sy, d.cy1, d.cy2, d.ey, e);
+    }
+
+    var zeta = gnReduced ? 1 : 1 - 0.72 * GN.wobble, omega = 26;
+    var steps = Math.max(1, Math.ceil(dt / (1 / 240))), hstep = dt / steps;
+    gnPills.forEach(function (s, idx) {
+      for (var n = 0; n < steps; n++) {
+        s.v += (omega * omega * (s.mass - s.scale) - 2 * zeta * omega * s.v) * hstep;
+        s.scale += s.v * hstep;
+      }
+      if (idx !== gnTarget && s.mass <= 0.002 && s.out <= 0.002 && Math.abs(s.scale) < 0.004) gnPills.delete(idx);
+    });
+
+    gnRender();
+
+    var host2 = gnPills.get(gnTarget);
+    var settled = !gnDrops.length && gnPills.size === 1 && host2 &&
+      Math.abs(host2.mass - host2.scale) < 0.001 && Math.abs(host2.v) < 0.005;
+    if (!settled) gnRaf = requestAnimationFrame(gnFrame);
+    else { host2.mass = 1; host2.scale = 1; host2.v = 0; gnRender(); gnActive.classList.remove("is-anim"); }
+  }
+  function gnGo(index, burst) {
+    if (!gnStage || index < 0) return;
+    if (index === gnTarget && !burst) return;
+    var now = performance.now(), from = gnTarget;
+    gnTarget = index;
+    gnPill(index);
+    if (burst && from !== index && !gnReduced) {
+      gnActive.classList.add("is-anim");
+      gnPills.forEach(function (s, i) { if (i !== index) s.out = 0; });
+      gnEmit(from, index);
+    } else {
+      gnDrops.length = 0;
+      gnPills.forEach(function (s, i) { s.mass = i === index ? 1 : 0; s.out = 0; });
+      gnPill(index).mass = 1;
+      gnPill(index).scale = 1;
+    }
+    gnLast = now;
+    if (!gnRaf) gnRaf = requestAnimationFrame(gnFrame);
+  }
+  if (gnRoot) {
+    gnMeasure();
+    gnPill(0).mass = 1; gnPill(0).scale = 1;
+    gnRender();
+    links.forEach(function (a, i) {
+      a.addEventListener("click", function () { gnLockUntil = Date.now() + 900; gnGo(i, true); });
+    });
+    addEventListener("resize", function () { gnMeasure(); gnRender(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { gnMeasure(); gnRender(); });
+  }
 
   function frame() {
     ticking = false;
@@ -381,7 +609,7 @@
     var mid = h.scrollTop + h.clientHeight * 0.42;
     var active = -1;
     secs.forEach(function (s, k) { if (s && s.offsetTop <= mid) active = k; });
-    links.forEach(function (a, k) { a.classList.toggle("is-active", k === active); });
+    if (active >= 0 && Date.now() > gnLockUntil) gnGo(active, false);
 
     revealInView();
   }
