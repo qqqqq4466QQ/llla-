@@ -177,6 +177,33 @@
   .stat b{display:block;font-size:clamp(26px,3vw,40px);font-weight:900;letter-spacing:-.02em}
   .stat span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 
+  /* ---------------- 02 关于：整屏照片 + 字幕 ---------------- */
+  .about{position:relative;padding:0;overflow:hidden;justify-content:flex-end;min-height:100vh;border-top:0}
+  .about-bg{
+    position:absolute;inset:0;
+    background:url("/assets/about-stadium.webp") center 58% / cover no-repeat;
+    transform:scale(1.02);
+  }
+  .about-bg::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(5,7,12,.62) 0%,rgba(5,7,12,.16) 30%,rgba(5,7,12,.62) 66%,rgba(5,7,12,.96) 100%),
+               linear-gradient(90deg,rgba(5,7,12,.62) 0%,rgba(5,7,12,0) 55%);
+  }
+  .about-body{
+    position:relative;z-index:2;
+    padding:0 var(--pad) clamp(44px,8vh,88px);
+    max-width:min(960px,92vw);
+  }
+  .sub{
+    margin:0;
+    font-family:Helvetica,"Helvetica Neue",Arial,"PingFang SC",sans-serif;
+    font-size:clamp(14px,1.1vw,18px);
+    line-height:1.9;letter-spacing:.01em;font-weight:400;
+    color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.65);
+    background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+    -webkit-text-fill-color:currentColor!important;animation:none!important;
+  }
+
   /* ---------------- 03 作品 ---------------- */
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(14px,1.6vw,22px);margin-top:clamp(32px,5vh,56px)}
   .card{
@@ -289,21 +316,16 @@
     </div>
   </section>
 
-  <!-- ================= 02 关于 ================= -->
-  <section class="sec" id="about">
-    <div class="split">
-      <h2 class="h-2 reveal" data-delay="1">关于<br />这块地方</h2>
-      <div class="reveal" data-delay="2">
-        <p class="lead">
-          占位段落。可以说你是谁、在做什么、这个站为什么存在；两三句就够，
-          具体的东西交给下面的作品和日志。
-        </p>
-        <div class="stats">
-          <div class="stat"><b>03</b></div>
-          <div class="stat"><b>2026</b></div>
-          <div class="stat"><b>&infin;</b></div>
-        </div>
-      </div>
+  <!-- ================= 02 关于（球场照片 + 字幕） ================= -->
+  <section class="sec about" id="about">
+    <div class="about-bg" aria-hidden="true"></div>
+    <div class="about-body">
+      <p class="sub reveal">
+        Someone once asked me why I'm so into football.<br />
+        I said football is all about faith, opportunity, optimism, teamwork, bravery, ambition, love and life.<br />
+        So that's why it's called football.<br />
+        We may not get to play it forever, but this love will never fade.
+      </p>
     </div>
   </section>
 
