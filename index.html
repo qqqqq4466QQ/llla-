@@ -41,10 +41,11 @@
   #cover{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0a0d14;
          transition:opacity .7s ease,transform .7s cubic-bezier(.5,0,.2,1)}
   #cover.is-gone{opacity:0;transform:scale(1.04);pointer-events:none}
-  .cover-bg{position:absolute;inset:-6%;background-image:url("./assets/cover.jpg");
+  .cover-bg{position:absolute;inset:-6%;background-image:url("./assets/bg-arch.jpg");
             background-size:cover;background-position:center;filter:blur(20px) saturate(.9) brightness(.62);transform:scale(1.06)}
   .cover-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(8,12,20,.2),rgba(4,6,10,.8))}
   .cover-card{position:relative;z-index:2;width:min(520px,84vw);height:min(720px,82vh);background:#f6f9fd;
+    transform-origin:50% 50%;will-change:clip-path,transform;
     padding:clamp(16px,2.4vw,30px);display:flex;flex-direction:column;color:#0b1119;
     box-shadow:0 60px 120px -50px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.5)}
   .cc-top,.cc-bottom{display:flex;justify-content:space-between;align-items:baseline;
@@ -76,7 +77,7 @@
   /* 背景：照片缓慢推近，压一层黄，像原版那种"里面也有画面"的质感 */
   .ldr_bg{
     position:absolute;inset:-8%;z-index:0;
-    background-image:url("./assets/cover.jpg");
+    background-image:url("./assets/bg-arch.jpg");
     background-size:cover;background-position:center;
     will-change:transform;
   }
@@ -101,9 +102,8 @@
   }
   .ldr_logo .spacer{visibility:hidden}
   .ldr_logo .band{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
-  .ldr_logo .band.b1{clip-path:inset(0 0 66.66% 0)}
-  .ldr_logo .band.b2{clip-path:inset(33.33% 0 33.33% 0)}
-  .ldr_logo .band.b3{clip-path:inset(66.66% 0 0 0)}
+  .ldr_logo .band.b1{clip-path:inset(0 0 50% 0)}
+  .ldr_logo .band.b2{clip-path:inset(50% 0 0 0)}
 
   /* 四角小字（照原版三处） */
   .ldr_nm_el{
@@ -172,7 +172,6 @@
       <span class="spacer">LINAO</span>
       <span class="band b1" aria-hidden="true">LINAO</span>
       <span class="band b2" aria-hidden="true">LINAO</span>
-      <span class="band b3" aria-hidden="true">LINAO</span>
     </div>
 
     <div class="ldr_nm_el n1"><span>linao 的小窝</span></div>
@@ -295,11 +294,11 @@
         var counter = { v: 0 };
 
         // 起始状态：三条切片错位
-        gsap.set(bands, { y: function (i) { return [-8, 5, 12][i]; }, opacity: .0, xPercent: function (i) { return [-5, 3, -8][i]; } });
+        gsap.set(bands, { y: function (i) { return [-14, 16][i]; }, opacity: .0, xPercent: function (i) { return [-7, 6][i]; } });
 
         // 字一直在横向漂移（原版就是动的）：三条带速度不同，来回跑
         gsap.to(bands, {
-          xPercent: function (i) { return [4, -5, 7][i]; },
+          xPercent: function (i) { return [6, -7][i]; },
           duration: 2.6, ease: "power1.inOut", repeat: -1, yoyo: true,
           delay: 0
         });
@@ -308,6 +307,10 @@
 
         // 背景缓慢推近（原版用的是低码率视频，这里用照片推进模拟）
         gsap.fromTo(".ldr_bg", { scale: 1.02 }, { scale: 1.16, duration: 4.2, ease: "none" });
+
+        // 纸先收成一条中线，等遮罩拉开时同步展开 —— 丝滑衔接
+        var paper = document.querySelector(".cover-card");
+        gsap.set(paper, { clipPath: "inset(50% 0% 50% 0%)", scaleY: 1.02 });
 
         var tl = gsap.timeline({ defaults: { ease: "power3.inOut" } });
 
@@ -328,13 +331,14 @@
 
         // ③ 切片散开（像被撕开）
         tl.to(bands, {
-          y: function (i) { return [-220, 0, 220][i]; },
+          y: function (i) { return [-230, 230][i]; },
           opacity: 0, duration: .6, stagger: .04, ease: "power2.in"
         }, "+=.15");
 
-        // ④ 黄色遮罩从中间上下揭开（clip-path 变量）
-        tl.to(ldr, { "--y1": "0vh", duration: 1.15 }, ">-.15");
-        tl.to(ldr, { "--y2": "100vh", duration: 1.15 }, "<");
+        // ④ 黄色遮罩从中间上下揭开（clip-path 变量），纸同时展开
+        tl.to(ldr, { "--y1": "0vh", duration: 1.35, ease: "power4.inOut" }, ">-.15");
+        tl.to(ldr, { "--y2": "100vh", duration: 1.35, ease: "power4.inOut" }, "<");
+        tl.to(paper, { clipPath: "inset(0% 0% 0% 0%)", scaleY: 1, duration: 1.35, ease: "power4.inOut" }, "<");
 
         // ⑤ 撤掉加载页
         tl.add(done, "+=.05");
