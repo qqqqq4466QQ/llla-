@@ -1,12 +1,10 @@
 /* =========================================================
-   GradientText（ReactBits 的 CSS 移植版）
-   原理同原版：--gt-gradient 作为 background-image，
-   background-clip: text + text-fill-color: transparent
-   原版靠 rAF 推进 offset，这里用 background-position 动画等效。
-   ========================================================= */
+   GradientText（ReactBits �?CSS 移植版）
+   原理同原版：--gt-gradient 作为 background-image�?   background-clip: text + text-fill-color: transparent
+   原版�?rAF 推进 offset，这里用 background-position 动画等效�?   ========================================================= */
 
 :root{
-  /* 原版默认配色：#5227FF → #FF9FFC → #B497CF */
+  /* 原版默认配色�?5227FF �?#FF9FFC �?#B497CF */
   --gt-gradient: linear-gradient(90deg,#5227FF,#FF9FFC,#B497CF,#5227FF);
   --gt-speed: 8s;
   --gt-scale: 300%;
@@ -14,7 +12,7 @@
   --gt-body: linear-gradient(90deg,#e9eff8,#ffffff,#cfe0f5,#e9eff8);
 }
 
-/* ---------- 所有标题、站名：渐变字 ---------- */
+/* ---------- 所有标题、站名：渐变�?---------- */
 h1, h2, h3, h4,
 .brand-name,
 .cc-title,
@@ -31,7 +29,7 @@ figcaption strong {
   -webkit-text-fill-color: transparent;
   color: transparent;
   animation: gt-flow var(--gt-speed) linear infinite;
-  /* 低端设备/不支持时回退成可见颜色 */
+  /* 低端设备/不支持时回退成可见颜�?*/
   -webkit-text-stroke: 0;
 }
 
@@ -52,30 +50,13 @@ p, li, .card p, .post-body p, .cc-desc, .cc-sub, .hero-lead, .note, .empty{
   animation: gt-flow calc(var(--gt-speed) * 2.4) linear infinite;
 }
 
-/* ---------- 黄底加载页：用深色渐变，别破坏原版那种黑白对比 ---------- */
-.ldr, .ldr *{
-  --gt-gradient: linear-gradient(90deg,#08080f,#1d1450 26%,#0a0a14 50%,#3f1338 76%,#08080f);
-}
-.ldr_logo,
-.ldr_nm_el,
-.ldr_pct{
-  background-image: var(--gt-gradient);
-  background-size: var(--gt-scale) 100%;
-  background-position: 0% 50%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: gt-flow var(--gt-speed) linear infinite;
-}
-
-/* ---------- 白纸封面：深色渐变（深墨蓝 → 电光蓝 → 紫 → 洋红 → 深墨蓝） ---------- */
+/* ---------- 白纸封面：深色渐变（深墨�?�?电光�?�?�?�?洋红 �?深墨蓝） ---------- */
 .cover-card{
   --gt-gradient: linear-gradient(90deg,
     #070b16 0%, #16295e 14%, #2952c8 32%, #5b2bb0 50%,
     #a01a5c 68%, #3a1240 84%, #070b16 98%);
   --gt-body: linear-gradient(90deg,#3d4856,#2b3442,#3d4856);
-  /* CTA 专用：色阶少一点，小字上才顺，不出现跳色 */
+  /* CTA 专用：色阶少一点，小字上才顺，不出现跳�?*/
   --gt-cta: linear-gradient(90deg,#0d1730 0%,#22409f 36%,#5b2bb0 64%,#a01a5c 100%);
   --gt-scale: 180%;
 }
@@ -99,7 +80,7 @@ p, li, .card p, .post-body p, .cc-desc, .cc-sub, .hero-lead, .note, .empty{
   color: transparent;
 }
 
-/* CTA：字也吃同一套渐变（100% 宽正好一个字看全整段色阶） */
+/* CTA：字也吃同一套渐变（100% 宽正好一个字看全整段色阶�?*/
 .cover-card .cc-link-txt{
   background-image: var(--gt-cta, var(--gt-gradient));
   background-size: 100% 100%;
@@ -111,18 +92,18 @@ p, li, .card p, .post-body p, .cc-desc, .cc-sub, .hero-lead, .note, .empty{
   animation: gt-flow var(--gt-speed) linear infinite;
 }
 
-/* ---------- 无障碍：减少动效时停住但仍保留渐变 ---------- */
+/* ---------- 无障碍：减少动效时停住但仍保留渐�?---------- */
 @media (prefers-reduced-motion: reduce){
-  h1,h2,h3,h4,.brand-name,.cc-title,p,li,.ldr_logo,.ldr_nm_el,.ldr_pct,
+  h1,h2,h3,h4,.brand-name,.cc-title,p,li,
   .cover-card .cc-link-txt,.cover-card .cc-link::after{
     animation: none;
     background-position: 0% 50%;
   }
 }
 
-/* ---------- 不支持 background-clip:text 的浏览器兜底 ---------- */
+/* ---------- 不支�?background-clip:text 的浏览器兜底 ---------- */
 @supports not ((-webkit-background-clip: text) or (background-clip: text)){
-  h1,h2,h3,h4,.brand-name,.cc-title,p,li,.ldr_logo,.ldr_nm_el,.ldr_pct,
+  h1,h2,h3,h4,.brand-name,.cc-title,p,li,
   .cover-card .cc-link-txt{
     background: none !important;
     color: inherit;

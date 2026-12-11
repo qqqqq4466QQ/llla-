@@ -40,12 +40,12 @@ $cb = [guid]::NewGuid().ToString('N')
 ## 本地预览（可选）
 
 ```powershell
-# 静态服务器（端口 8123），然后开 http://127.0.0.1:8123/?intro=skip
+# 静态服务器（端口 8123），然后开 http://127.0.0.1:8123/
 Start-Process -FilePath "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe" `
   -ArgumentList "-m","http.server","8123","--bind","127.0.0.1" -WorkingDirectory "D:\ds22\repo-llla" -WindowStyle Hidden
 ```
 
-页面参数：`?intro=skip` 跳过加载动画；`?intro=freeze&t=1.2` 把加载页定格在第 1.2 秒。
+页面参数：无。加载页（`.ldr`）和星空（`#sky` / three.js）已于 2026-12-11 下线，首页只剩封面卡片，ENTER 跳 `./posts/`（`index.html` 里 `ENTER_TO` 一行改目的地）。
 
 ## 已知坑
 
@@ -54,8 +54,7 @@ Start-Process -FilePath "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\
 | 改完线上没变 | 改的是 `blog-linao` 拷贝，或者根本没 push |
 | `git status` 说 `ahead of origin/main by N commits` | 以前是用 `git push https://x-access-token:...` 显式推送的，本地 remote-tracking ref 一直没更新，**N 是假象，不代表没上线** |
 | 推送时 stderr 出现 `fatal: 对路径 ...system-commandline-sentinel-files 的访问被拒绝` | 沙箱噪音，看最后一行 `xxxx..yyyy main -> main` 才是结果 |
-| 无头截图里加载页的大字 `LINAO` 不出现 | GSAP 时间线 + Chrome 虚拟时间的老问题，不是样式坏了；用真实浏览器看 |
-| 无头截图卡住不返回 | 页面有 WebGL（three.js 星空），别加 `--disable-gpu` |
+| 无头截图卡住不返回 | 页面有 WebGL 的页面（`/lab/`），别加 `--disable-gpu` |
 
 ## 样式入口
 
@@ -64,4 +63,4 @@ Start-Process -FilePath "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\
   - 白纸封面：`.cover-card` 覆盖 `--gt-gradient`（标题）、`--gt-cta`（ENTER 文字与下划线）
   - `--gt-scale` 越小，一句标题里的色阶跨度越宽（现在 180%）
 - 封面结构：`index.html` 里 `#cover > .cover-card`（`.cc-mid` 标题区、`.cc-bottom` 的 ENTER）
-- 加载页：`index.html` 里 `.ldr*` 一组 class + 文件底部 GSAP 时间线
+- 加载页与星空：已删除，历史版本在 git（`545a7a3` 及之前）
