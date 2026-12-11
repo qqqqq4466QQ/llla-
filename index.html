@@ -176,6 +176,39 @@
     display:grid;place-items:center;color:var(--ice);
     animation:bob 2.4s var(--ease) infinite;
   }
+
+  /* 首屏底部：球星按钮（ShinyText 扫光）+ 向下箭头 */
+  .hero-row{
+    margin-top:clamp(34px,6vh,64px);display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  }
+  .hero-row .arrow{
+    width:36px;height:36px;border:1px solid var(--line);border-radius:50%;
+    display:grid;place-items:center;color:var(--ice);
+    animation:bob 2.4s var(--ease) infinite;
+  }
+  .hero-row .arrow svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  .star-btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:11px 20px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.045);
+    text-decoration:none;font-family:"Geist",Helvetica,Arial,sans-serif;
+    font-size:15px;font-weight:500;letter-spacing:.02em;
+    transition:border-color .3s,background .3s,transform .35s var(--ease);
+  }
+  .star-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:rgba(255,255,255,.6);transition:transform .35s var(--ease)}
+  .star-btn:hover{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.08);transform:translateY(-2px)}
+  .star-btn:hover svg{transform:translateX(4px)}
+
+  /* ShinyText：一道亮光贴着文字扫过去（色标按百分比算，字不会半截透明） */
+  .shiny{
+    display:inline-block;
+    background-repeat:no-repeat;
+    background-size:100% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
   .hero-foot .arrow svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   @keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
 
@@ -324,7 +357,11 @@
       <p class="cap" aria-hidden="true"><span class="cap-txt"></span></p>
       <p class="cap" aria-hidden="true"><span class="cap-txt"></span></p>
     </div>
-    <div class="hero-foot reveal" data-delay="3">
+    <div class="hero-row reveal" data-delay="3">
+      <a class="star-btn" href="#about">
+        <span class="shiny">Messi</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </a>
       <span class="arrow" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
       </span>
@@ -771,6 +808,46 @@
       });
     });
   }
+
+  /* =========================================================
+     ShinyText：一道亮光沿文字扫过去（按 ReactBits 那套的百分比色标做的）
+     基础色 + 亮色之间用软过渡，扫到哪儿都是可读的
+     ========================================================= */
+  (function () {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll(".shiny"));
+    if (!nodes.length) return;
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var BASE = "rgba(255,255,255,0.55)";
+    var SHINE = "#ffffff";
+    var W = 46;        // 光带宽度（百分比）
+    var SPEED = 3200;  // 扫一次多久
+    var PAUSE = 1400;  // 两次之间停多久
+
+    function clamp(v) { return v < 0 ? 0 : v > 100 ? 100 : v; }
+    function grad(pos) {
+      var a = clamp(pos - W / 2), b = clamp(pos + W / 2);
+      var stops = [BASE + " 0%"];
+      if (a > 0) stops.push(BASE + " " + a.toFixed(1) + "%");
+      stops.push(SHINE + " " + clamp(pos).toFixed(1) + "%");
+      stops.push(BASE + " " + b.toFixed(1) + "%");
+      if (b < 100) stops.push(BASE + " 100%");
+      return "linear-gradient(110deg," + stops.join(",") + ")";
+    }
+
+    nodes.forEach(function (el) {
+      if (reduce) { el.style.backgroundImage = "linear-gradient(" + BASE + "," + BASE + ")"; return; }
+      var start = 0;
+      function frame(now) {
+        if (!start) start = now;
+        var t = (now - start) % (SPEED + PAUSE);
+        var p = t < SPEED ? (t / SPEED) * 140 - 20 : 120;
+        el.style.backgroundImage = grad(p);
+        requestAnimationFrame(frame);
+      }
+      el.style.backgroundImage = grad(-20);
+      requestAnimationFrame(frame);
+    });
+  })();
 
   /* =========================================================
      三行「字幕」：一行一行打出来，打完就停在原地
