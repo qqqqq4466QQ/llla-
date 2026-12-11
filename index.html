@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#f3e700" />
+<meta name="theme-color" content="#05070c" />
 <meta name="description" content="LINAO VIRTUAL HOME" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="LINAO VIRTUAL HOME" />
@@ -15,183 +15,17 @@
 <link rel="canonical" href="https://lilinaonb.dpdns.org/" />
 <title>LINAO VIRTUAL HOME</title>
 <style>
-  :root{color-scheme:dark;--ink:#05070c;--ice:#bcdcff;--ldr:#f3e700}
-  html,body{margin:0;padding:0;height:100%;background:var(--ink);overflow:hidden}
-  body{font-family:"PingFang SC","Microsoft YaHei UI",sans-serif}
-
-  /* ================= 站点 ================= */
-  #lanyard-stage{position:fixed;inset:0;z-index:2;transition:transform .65s cubic-bezier(.34,1.3,.64,1),opacity .5s ease}
-  #lanyard-stage.is-stowed{transform:translateY(-108%);opacity:0;pointer-events:none}
-  #lanyard-stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-  #lanyard-stage canvas:active{cursor:grabbing}
-  #cardToggle{
-    position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:5;
-    display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:999px;
-    font-size:13px;letter-spacing:.04em;color:#e9f1fb;background:rgba(10,16,26,.82);
-    border:1px solid rgba(180,215,255,.28);cursor:pointer;
-    box-shadow:0 18px 40px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);
-    transition:transform .25s cubic-bezier(.34,1.3,.64,1),background .25s,border-color .25s;
-  }
-  #cardToggle:hover{transform:translateX(-50%) translateY(-2px);background:rgba(18,28,42,.94);border-color:rgba(190,225,255,.5)}
-  #cardToggle svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  #cardToggle .dot{width:6px;height:6px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px rgba(188,220,255,.9)}
-
-  /* ================= 封面 ================= */
-  #cover{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0a0d14;
-         transition:opacity .7s ease,transform .7s cubic-bezier(.5,0,.2,1)}
-  #cover.is-gone{opacity:0;transform:scale(1.04);pointer-events:none}
-  .cover-bg{position:absolute;inset:-6%;background-image:url("./assets/bg-arch.jpg");
-            background-size:cover;background-position:center;filter:blur(20px) saturate(.9) brightness(.62);transform:scale(1.06)}
-  .cover-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(8,12,20,.2),rgba(4,6,10,.8))}
-  .cover-card{position:relative;z-index:2;width:min(520px,84vw);height:min(720px,82vh);background:#f6f9fd;
-    transform-origin:50% 50%;will-change:clip-path,transform;
-    padding:clamp(16px,2.4vw,30px);display:flex;flex-direction:column;color:#0b1119;
-    box-shadow:0 60px 120px -50px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.5)}
-  .cc-bottom{display:flex;justify-content:center;align-items:center}
-  .cc-mid{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:11vh 0 0}
-  .cc-title{margin:0;font-family:"Bahnschrift","DIN Alternate","PingFang SC",sans-serif;
-    font-weight:900;font-size:clamp(30px,4.6vw,54px);line-height:1.04;letter-spacing:-.02em}
-  .cc-link{position:relative;display:inline-flex;align-items:center;gap:10px;padding:0 0 6px;border:0;background:none;
-    font-size:12.5px;letter-spacing:.2em;
-    text-transform:uppercase;font-weight:500;
-    cursor:pointer;transition:gap .25s cubic-bezier(.34,1.3,.64,1),opacity .25s}
-  /* 下划线：跟标题同一套渐变，随 gt-flow 一起流动 */
-  .cc-link::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
-    background-image:var(--gt-cta,var(--gt-gradient));background-size:100% 100%;background-position:0% 50%;
-    animation:gt-flow var(--gt-speed,8s) linear infinite;opacity:.85}
-  .cc-link:hover{gap:16px}
-  .cc-link:hover::after{opacity:1}
-  .cc-link svg{width:14px;height:14px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  /* =========================================================
+     2026-12-11 清空：原来的 黄底加载页 / 星空 / 封面卡片 都已删掉，
+     首页现在是一张空白画布，从这里重新设计。
+     历史版本在 git：8a6b2ee 之前的都还能捞回来。
+     ========================================================= */
+  html, body { margin: 0; padding: 0; height: 100%; background: #05070c; }
+  body { color: #e9f1fb; font-family: "PingFang SC", "Microsoft YaHei UI", sans-serif; }
 </style>
 <link rel="stylesheet" href="/assets/gtext.css" />
 </head>
 <body>
-  <!-- ===== 站点 ===== -->
-  <div id="lanyard-stage" class="is-stowed" aria-label="linao 的名片"></div>
-  <button id="cardToggle" type="button" aria-pressed="false" aria-controls="lanyard-stage">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="15" rx="2"/><path d="M12 3v3"/><path d="M9.5 21h5"/></svg>
-    <span id="cardToggleText">看看名片</span><span class="dot" aria-hidden="true"></span>
-  </button>
-
-  <!-- ===== 封面 ===== -->
-  <section id="cover">
-    <div class="cover-bg" aria-hidden="true"></div>
-    <div class="cover-card">
-      <div class="cc-mid">
-        <h1 class="cc-title">LINAO VIRTUAL HOME</h1>
-      </div>
-      <div class="cc-bottom">
-        <button id="enterBtn" type="button" class="cc-link"><span class="cc-link-txt">Enter</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <defs>
-              <linearGradient id="ccEnterGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#070b16"/>
-                <stop offset=".4" stop-color="#22409f"/>
-                <stop offset=".72" stop-color="#5b2bb0"/>
-                <stop offset="1" stop-color="#a01a5c"/>
-              </linearGradient>
-            </defs>
-            <path d="M5 12h13M13 6l6 6-6 6" stroke="url(#ccEnterGrad)"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <script src="./assets/gsap.min.js"></script>
-  <script>
-    (function () {
-      "use strict";
-
-      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      /* ---------------- 按需加载：three.js 只在要开名片时才下载 ---------------- */
-      var SRC = { three: "./assets/three.min.js", lanyard: "./assets/lanyard.js" };
-      var loading = {};
-      function loadScript(src) {
-        if (loading[src]) return loading[src];
-        loading[src] = new Promise(function (resolve, reject) {
-          var s = document.createElement("script");
-          s.src = src; s.async = true;
-          s.onload = function () { resolve(); };
-          s.onerror = function () { reject(new Error(src)); };
-          document.head.appendChild(s);
-        });
-        return loading[src];
-      }
-      function loadCards() {
-        return loadScript(SRC.three).then(function () { return loadScript(SRC.lanyard); });
-      }
-
-      /* ---------------- 吊牌 ---------------- */
-      var stage = document.getElementById("lanyard-stage");
-      var toggle = document.getElementById("cardToggle");
-      var toggleText = document.getElementById("cardToggleText");
-      var lanyardHandle = null;
-      var CARD = {
-        frontImage: "./assets/card-front.png", backImage: "./assets/card-back.png",
-        imageFit: "cover", cardColor: "#ffffff", orientation: "portrait",
-        finish: "glossy", cornerRadius: 0.3, size: 0.5, anchor: "center",
-        strapLength: 0.46, strapColor: "#1b2430", strapWidth: 0.62,
-        metal: "silver", gravity: 1, damping: 0.5, elasticity: 0.5,
-        breeze: 0.55, interactive: true, intro: !reduce
-      };
-      function mountCard() {
-        if (lanyardHandle || !stage) return;
-        loadCards().then(function () {
-          if (lanyardHandle || stowed || !window.createLanyard) return;
-          lanyardHandle = window.createLanyard(stage, CARD);
-        }).catch(function () { /* 加载失败就当没这张名片 */ });
-      }
-      function unmountCard() {
-        if (!lanyardHandle) return;
-        try { lanyardHandle.destroy(); } catch (e) {}
-        lanyardHandle = null; stage.innerHTML = "";
-      }
-      var STOW = "linao-card-stowed";
-      var stowed = true;
-      try { if (localStorage.getItem(STOW) === "0") stowed = false; } catch (e) {}
-      function paintToggle() {
-        stage.classList.toggle("is-stowed", stowed);
-        if (toggleText) toggleText.textContent = stowed ? "看看名片" : "收起来";
-        if (toggle) {
-          toggle.setAttribute("aria-pressed", String(!stowed));
-          toggle.setAttribute("aria-label", stowed ? "召出吊牌名片" : "收起吊牌名片");
-        }
-      }
-      function applyState() {
-        if (stowed) unmountCard(); else mountCard();
-        paintToggle();
-        try { localStorage.setItem(STOW, stowed ? "1" : "0"); } catch (e) {}
-      }
-      paintToggle();
-      if (!stowed) mountCard();
-      if (toggle) toggle.addEventListener("click", function () { stowed = !stowed; applyState(); });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && !stowed) { stowed = true; applyState(); }
-      });
-
-      /* ---------------- 封面 → 站点 ---------------- */
-      var cover = document.getElementById("cover");
-      var enterBtn = document.getElementById("enterBtn");
-      var ENTER_TO = "./posts/";          /* ENTER 去哪，想换就改这一行 */
-
-      function enterSite() {
-        if (cover && cover.dataset.going) return;
-        if (cover) cover.dataset.going = "1";
-        function go() { location.href = ENTER_TO; }
-        if (cover && window.gsap && !reduce) {
-          gsap.to(cover, { opacity: 0, scale: 1.03, duration: .5, ease: "power2.inOut", onComplete: go });
-        } else {
-          if (cover) cover.classList.add("is-gone");
-          setTimeout(go, 420);
-        }
-      }
-      if (enterBtn) enterBtn.addEventListener("click", enterSite);
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") enterSite();
-      });
-    })();
-  </script>
+  <!-- 空白首页：内容等你重新设计 -->
 </body>
 </html>

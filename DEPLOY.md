@@ -58,9 +58,7 @@ Start-Process -FilePath "$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\
 
 ## 样式入口
 
-- 封面/标题的渐变字：`assets/gtext.css`
-  - 整个站点：`:root` 里的 `--gt-gradient` / `--gt-body` / `--gt-speed` / `--gt-scale`
-  - 白纸封面：`.cover-card` 覆盖 `--gt-gradient`（标题）、`--gt-cta`（ENTER 文字与下划线）
-  - `--gt-scale` 越小，一句标题里的色阶跨度越宽（现在 180%）
-- 封面结构：`index.html` 里 `#cover > .cover-card`（`.cc-mid` 标题区、`.cc-bottom` 的 ENTER）
-- 加载页与星空：已删除，历史版本在 git（`545a7a3` 及之前）
+- 渐变字工具：`assets/gtext.css`（`--gt-gradient` / `--gt-body` / `--gt-speed` / `--gt-scale`；`--gt-scale` 越小，一句标题里的色阶跨度越宽）
+- 首页 `index.html`：**空白画布**（2026-12-11 清空，重新设计从零开始）
+- 内页：`/posts/` `/gallery/` `/guestbook/` `/lab/` 仍在，各自的星空走 `assets/bg.css` + `assets/bg.js`
+- 已删除：黄底加载页、首页星空、封面卡片、`assets/bg-arch.jpg`、`assets/cover.jpg`（历史版本在 git，`8a6b2ee` 及之前）
