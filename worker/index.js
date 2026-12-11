@@ -15,10 +15,10 @@
  *   POST   /api/messages              { name, text, mood, hp }
  *   DELETE /api/messages/<id>         X-Admin-Token
  *
- *   GET    /api/photos?limit=100
+ *   GET    /api/photos?limit=100      带 X-Owner 时返回 mine 标记
  *   GET    /api/photos/<id>/raw
- *   POST   /api/photos                X-Admin-Token，multipart
- *   DELETE /api/photos/<id>           X-Admin-Token
+ *   POST   /api/photos                multipart；表单里的 owner 用来标记归属（无需口令）
+ *   DELETE /api/photos/<id>           带 X-Owner 只能删自己传的；X-Admin-Token 可删任意
  *
  *   GET    /api/quotes?limit=100      公开
  *   POST   /api/quotes                公开，{ text, author? }，按 IP 限流
@@ -76,7 +76,7 @@ function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token",
+    "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token, X-Owner",
     "Access-Control-Max-Age": "86400"
   };
 }
@@ -114,6 +114,17 @@ function makeId() {
 function isAdmin(request, env) {
   const token = request.headers.get("X-Admin-Token") || "";
   return !!(env.ADMIN_TOKEN && token === env.ADMIN_TOKEN);
+}
+
+/* 每个访客在浏览器里存一个随机 owner id，用来标记"这张是我传的"。
+   服务端只比对，不回传别人的 owner；列表里只给 mine:true/false。 */
+function ownerOf(request) {
+  const v = request.headers.get("X-Owner") || "";
+  return /^[A-Za-z0-9_-]{16,64}$/.test(v) ? v : "";
+}
+function cleanOwner(v) {
+  const s = String(v || "").trim();
+  return /^[A-Za-z0-9_-]{16,64}$/.test(s) ? s : "";
 }
 
 /* ---------------- 默认名言 ---------------- */
@@ -272,23 +283,29 @@ export default {
       /* ================= 相册 ================= */
       if (path === "/api/photos" && method === "GET") {
         const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "100", 10) || 100, 1), 200);
+        const owner = ownerOf(request) || cleanOwner(url.searchParams.get("owner"));
         const listed = await env.GUESTBOOK.list({ prefix: "photo:", limit: 1000 });
         const keys = listed.keys.map(function (k) { return k.name; }).sort().reverse().slice(0, limit);
         const items = await Promise.all(keys.map(function (key) { return env.GUESTBOOK.get(key, "json"); }));
         const photos = items.filter(Boolean).map(function (p) {
           p.url = "/api/photos/" + p.id + "/raw";
+          p.mine = !!(owner && p.owner === owner);
+          delete p.owner;
           return p;
         });
         return json({ ok: true, total: photos.length, photos: photos, admin: isAdmin(request, env) }, 200, cors);
       }
 
       if (path === "/api/photos" && method === "POST") {
-        if (!isAdmin(request, env)) {
-          return json({ ok: false, error: "forbidden", message: "口令不对，或者没填口令" }, 403, cors);
-        }
         let form;
         try { form = await request.formData(); } catch (e) {
           return json({ ok: false, error: "bad_form", message: "上传格式不对" }, 400, cors);
+        }
+        // 站长可以不带 owner；普通访客必须带，用来标记归属
+        const admin = isAdmin(request, env);
+        const owner = cleanOwner(form.get("owner")) || ownerOf(request);
+        if (!admin && !owner) {
+          return json({ ok: false, error: "no_owner", message: "浏览器标识丢了，刷新一下再传" }, 400, cors);
         }
         const file = form.get("file");
         if (!file || typeof file === "string") {
@@ -310,11 +327,14 @@ export default {
           tag: clean(form.get("tag"), MAX_TAG) || "随手拍",
           type: type,
           size: buf.byteLength,
-          at: Date.now()
+          at: Date.now(),
+          owner: owner || ""
         };
         await env.GUESTBOOK.put("blob:" + id, buf);
         await env.GUESTBOOK.put("photo:" + id, JSON.stringify(meta));
         meta.url = "/api/photos/" + id + "/raw";
+        meta.mine = true;
+        delete meta.owner;
         return json({ ok: true, photo: meta }, 201, cors);
       }
 
@@ -338,8 +358,14 @@ export default {
 
       const photoMatch = path.match(/^\/api\/photos\/([^/]+)$/);
       if (photoMatch && method === "DELETE") {
-        if (!isAdmin(request, env)) return json({ ok: false, error: "forbidden" }, 403, cors);
         const id = photoMatch[1];
+        const meta = await env.GUESTBOOK.get("photo:" + id, "json");
+        if (!meta) return json({ ok: true, deleted: id }, 200, cors);
+        const admin = isAdmin(request, env);
+        const owner = ownerOf(request) || cleanOwner(url.searchParams.get("owner"));
+        if (!admin && !(owner && meta.owner === owner)) {
+          return json({ ok: false, error: "forbidden", message: "只能删自己传的照片" }, 403, cors);
+        }
         await env.GUESTBOOK.delete("blob:" + id);
         await env.GUESTBOOK.delete("photo:" + id);
         return json({ ok: true, deleted: id }, 200, cors);
