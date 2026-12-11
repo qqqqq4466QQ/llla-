@@ -26,7 +26,6 @@
     min-height:100vh;padding:clamp(84px,12vh,130px) var(--pad) clamp(60px,10vh,110px);
     -webkit-font-smoothing:antialiased;
   }
-  /* 背景一层极淡的网格 */
   body::before{
     content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
     background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
@@ -52,35 +51,98 @@
     -webkit-text-fill-color:transparent;color:transparent;
   }
 
+  /* =========================================================
+     HoloCard：指针带着卡片倾斜，表面一层彩虹箔跟着光走
+     （ReactBits 那版是 WebGL 着色器，这里用 CSS 合成 + 指针变量实现）
+     ========================================================= */
   .grid{
     position:relative;z-index:1;max-width:1180px;margin:0 auto;
     display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:clamp(14px,1.6vw,22px);
+    gap:clamp(16px,1.8vw,26px);
+    perspective:1100px;
   }
-  .card{
-    position:relative;overflow:hidden;
-    aspect-ratio:4/5;padding:clamp(20px,2vw,28px);
-    display:flex;flex-direction:column;justify-content:flex-end;
-    border:1px solid var(--line);border-radius:14px;
-    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
-    text-decoration:none;color:inherit;
-    transition:transform .55s var(--ease),border-color .35s,background .35s;
+  .holo{
+    position:relative;
+    aspect-ratio:63/88;
+    border-radius:16px;
+    transform-style:preserve-3d;
+    transform:
+      rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg)) scale(var(--sc,1));
+    transition:transform .35s var(--ease),box-shadow .35s;
+    box-shadow:0 24px 60px -34px rgba(0,0,0,.9);
+    will-change:transform;
   }
-  .card:hover{transform:translateY(-6px);border-color:rgba(188,220,255,.4);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02))}
-  .num{
-    position:absolute;right:-.06em;top:-.18em;
-    font-size:clamp(120px,16vw,190px);font-weight:800;line-height:1;letter-spacing:-.06em;
-    color:rgba(255,255,255,.06);
-    transition:color .45s var(--ease),transform .55s var(--ease);
+  .holo:hover{--sc:1.03;box-shadow:0 34px 80px -34px rgba(0,0,0,.95)}
+
+  .holo__face{
+    position:absolute;inset:0;border-radius:inherit;overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.07),transparent 60%),
+      linear-gradient(180deg,#0d1119,#070a10 60%,#05080d);
+    border:1px solid rgba(255,255,255,.14);
   }
-  .card:hover .num{color:rgba(169,198,255,.16);transform:translateY(-4px)}
-  .name{margin:0;font-size:clamp(22px,2.4vw,30px);font-weight:700;letter-spacing:-.02em}
-  .meta{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:var(--dim)}
-  .note{
-    margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);
-    font-size:13px;line-height:1.7;color:rgba(233,241,251,.62);
+  /* 静止时也有一道很淡的斜向反光，别让卡面太平 */
+  .holo__face::before{
+    content:";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(118deg,transparent 30%,rgba(255,255,255,.07) 46%,rgba(255,255,255,.02) 52%,transparent 70%);
   }
-  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+  /* 球衣大号码：斜纹反光 */
+  .holo__num{
+    position:absolute;right:-.07em;top:-.14em;
+    font-size:clamp(120px,15vw,180px);font-weight:800;line-height:1;letter-spacing:-.06em;
+    color:transparent;
+    background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 60%);
+    -webkit-background-clip:text;background-clip:text;
+  }
+  /* 彩虹箔：跟着指针转的锥形渐变，用柔光 + 遮罩压成一道反光 */
+  .holo__foil{
+    position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:conic-gradient(from var(--ang,210deg) at 50% 50%,
+      #ff5f7e, #ffc371, #9dff8a, #4fd2ff, #9b6bff, #ff63c0, #ff5f7e);
+    filter:blur(26px) saturate(1.15);
+    mix-blend-mode:screen;
+    opacity:0;
+    -webkit-mask-image:radial-gradient(62% 62% at var(--mx,50%) var(--my,34%),#000 0%,rgba(0,0,0,.5) 46%,transparent 80%);
+    mask-image:radial-gradient(62% 62% at var(--mx,50%) var(--my,34%),#000 0%,rgba(0,0,0,.5) 46%,transparent 80%);
+    transition:opacity .35s ease;
+  }
+  .holo:hover .holo__foil,.holo:focus-visible .holo__foil,.holo.is-live .holo__foil{opacity:.62}
+  /* 高光：跟着指针的一块亮斑 */
+  .holo__glare{
+    position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(320px circle at var(--mx,50%) var(--my,30%),
+      rgba(255,255,255,.24),rgba(255,255,255,.06) 38%,transparent 62%);
+    opacity:0;transition:opacity .3s ease;
+  }
+  .holo:hover .holo__glare,.holo.is-live .holo__glare{opacity:1}
+  /* 边上的细闪 */
+  .holo__edge{
+    position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    padding:1px;
+    background:linear-gradient(140deg,
+      rgba(255,255,255,.5),rgba(255,255,255,.05) 30%,
+      rgba(255,255,255,.32) 55%,rgba(255,255,255,.04) 80%,rgba(255,255,255,.45));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:.5;transition:opacity .3s;
+  }
+  .holo:hover .holo__edge,.holo.is-live .holo__edge{opacity:1}
+
+  .holo__body{
+    position:absolute;left:0;right:0;bottom:0;
+    padding:clamp(18px,1.8vw,24px);
+  }
+  .holo__name{margin:0;font-size:clamp(22px,2.2vw,28px);font-weight:700;letter-spacing:-.02em}
+  .holo__meta{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--dim)}
+  .holo__note{
+    margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);
+    font-size:12.5px;line-height:1.65;color:rgba(233,241,251,.6);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .holo{transition:none;transform:none}
+    .holo__foil,.holo__glare{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -93,41 +155,112 @@
   <h1>My Favourite Player</h1>
 </header>
 
-<!--
-  每张卡片 = 一个 .card
-  改内容只动这里：号码 / 名字 / 位置·球队 / 一句话
--->
-<div class="grid">
+<!-- 每张卡 = 一个 .holo；改内容只动号码 / 名字 / 位置·球队 / 一句话 -->
+<div class="grid" id="grid">
 
-  <article class="card">
-    <span class="num" aria-hidden="true">10</span>
-    <h2 class="name">Messi</h2>
-    <p class="meta">Forward · Inter Miami</p>
-    <p class="note">左脚，低重心，球像粘在脚上。</p>
+  <article class="holo" tabindex="0">
+    <div class="holo__face">
+      <span class="holo__num" aria-hidden="true">10</span>
+      <span class="holo__foil" aria-hidden="true"></span>
+      <span class="holo__glare" aria-hidden="true"></span>
+      <span class="holo__edge" aria-hidden="true"></span>
+      <div class="holo__body">
+        <h2 class="holo__name">Messi</h2>
+        <p class="holo__meta">Forward · Inter Miami</p>
+        <p class="holo__note">左脚，低重心，球像粘在脚上。</p>
+      </div>
+    </div>
   </article>
 
-  <article class="card">
-    <span class="num" aria-hidden="true">22</span>
-    <h2 class="name">Kaká</h2>
-    <p class="meta">Attacking Midfielder · AC Milan</p>
-    <p class="note">大步带球，直线冲到禁区，干净得像风。</p>
+  <article class="holo" tabindex="0">
+    <div class="holo__face">
+      <span class="holo__num" aria-hidden="true">22</span>
+      <span class="holo__foil" aria-hidden="true"></span>
+      <span class="holo__glare" aria-hidden="true"></span>
+      <span class="holo__edge" aria-hidden="true"></span>
+      <div class="holo__body">
+        <h2 class="holo__name">Kaká</h2>
+        <p class="holo__meta">Attacking Midfielder · AC Milan</p>
+        <p class="holo__note">大步带球，直线冲到禁区，干净得像风。</p>
+      </div>
+    </div>
   </article>
 
-  <article class="card">
-    <span class="num" aria-hidden="true">8</span>
-    <h2 class="name">Iniesta</h2>
-    <p class="meta">Midfielder · Barcelona</p>
-    <p class="note">不跑最快的，但总在最该出现的地方。</p>
+  <article class="holo" tabindex="0">
+    <div class="holo__face">
+      <span class="holo__num" aria-hidden="true">8</span>
+      <span class="holo__foil" aria-hidden="true"></span>
+      <span class="holo__glare" aria-hidden="true"></span>
+      <span class="holo__edge" aria-hidden="true"></span>
+      <div class="holo__body">
+        <h2 class="holo__name">Iniesta</h2>
+        <p class="holo__meta">Midfielder · Barcelona</p>
+        <p class="holo__note">不跑最快的，但总在最该出现的地方。</p>
+      </div>
+    </div>
   </article>
 
-  <article class="card">
-    <span class="num" aria-hidden="true">10</span>
-    <h2 class="name">Modrić</h2>
-    <p class="meta">Midfielder · Real Madrid</p>
-    <p class="note">外脚背一拨，整场比赛的节奏就变了。</p>
+  <article class="holo" tabindex="0">
+    <div class="holo__face">
+      <span class="holo__num" aria-hidden="true">10</span>
+      <span class="holo__foil" aria-hidden="true"></span>
+      <span class="holo__glare" aria-hidden="true"></span>
+      <span class="holo__edge" aria-hidden="true"></span>
+      <div class="holo__body">
+        <h2 class="holo__name">Modrić</h2>
+        <p class="holo__meta">Midfielder · Real Madrid</p>
+        <p class="holo__note">外脚背一拨，整场比赛的节奏就变了。</p>
+      </div>
+    </div>
   </article>
 
 </div>
 
+<script>
+(function () {
+  "use strict";
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".holo"));
+  if (!cards.length) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  cards.forEach(function (card) {
+    var foil = card.querySelector(".holo__foil");
+    var glare = card.querySelector(".holo__glare");
+    var raf = 0, tx = 0, ty = 0, cx = 0, cy = 0, inside = false;
+
+    function apply() {
+      raf = 0;
+      cx += (tx - cx) * 0.18;
+      cy += (ty - cy) * 0.18;
+      card.style.setProperty("--rx", (cx * 14).toFixed(2) + "deg");
+      card.style.setProperty("--ry", (-cy * 14).toFixed(2) + "deg");
+      card.style.setProperty("--ang", (200 + cy * 60 + cx * 40).toFixed(1) + "deg");
+      card.style.setProperty("--bp", (50 + cx * 30).toFixed(1) + "%");
+      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(apply);
+    }
+    function wake() { if (!raf) raf = requestAnimationFrame(apply); }
+
+    if (reduce) return;
+
+    card.addEventListener("pointerenter", function () { inside = true; card.classList.add("is-live"); });
+    card.addEventListener("pointermove", function (e) {
+      var r = card.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width;
+      var py = (e.clientY - r.top) / r.height;
+      tx = (px - 0.5) * 2;
+      ty = (py - 0.5) * 2;
+      card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+      card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+      wake();
+    });
+    card.addEventListener("pointerleave", function () {
+      inside = false;
+      card.classList.remove("is-live");
+      tx = 0; ty = 0;
+      wake();
+    });
+  });
+})();
+</script>
 </body>
 </html>
