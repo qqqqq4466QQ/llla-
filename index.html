@@ -14,18 +14,373 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="canonical" href="https://lilinaonb.dpdns.org/" />
 <title>LINAO VIRTUAL HOME</title>
+<link rel="stylesheet" href="/assets/gtext.css" />
 <style>
   /* =========================================================
-     2026-12-11 清空：原来的 黄底加载页 / 星空 / 封面卡片 都已删掉，
-     首页现在是一张空白画布，从这里重新设计。
-     历史版本在 git：8a6b2ee 之前的都还能捞回来。
+     骨架 v1 · 上下滚动的单页
+     - 每个 section 一屏，导航用锚点 + 平滑滚动
+     - 进视口渐显（滚动位置判定，无依赖，坏境况下有兜底）
+     - 文案都是占位符：替换时只改 <section> 里的文字，样式不用碰
      ========================================================= */
-  html, body { margin: 0; padding: 0; height: 100%; background: #05070c; }
-  body { color: #e9f1fb; font-family: "PingFang SC", "Microsoft YaHei UI", sans-serif; }
+  :root{
+    /* 深色底专用的渐变字（比白纸那套亮，黑底上才看得见） */
+    --gt-gradient: linear-gradient(90deg,#a9c6ff 0%,#6f9bff 22%,#a06cf0 56%,#ef8fb0 84%,#ffc6da 100%);
+    --gt-scale: 140%;
+    --ink:#05070c;
+    --paper:#f6f9fd;
+    --ice:#bcdcff;
+    --line:rgba(255,255,255,.09);
+    --dim:rgba(233,241,251,.56);
+    --mono:"Cascadia Mono","Consolas",ui-monospace,monospace;
+    --sans:"Bahnschrift","DIN Alternate","PingFang SC","Microsoft YaHei UI",sans-serif;
+    --pad:clamp(20px,6vw,96px);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:var(--ink)}
+  body{
+    margin:0;background:var(--ink);color:var(--paper);
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  /* 极淡网格：大面积纯黑容易显得塌，给一点结构感 */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.024) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.024) 1px,transparent 1px);
+    background-size:88px 88px;
+    mask-image:radial-gradient(120% 100% at 50% 0%,#000 28%,transparent 100%);
+  }
+
+  /* ---------------- 顶部：进度条 + 导航 ---------------- */
+  .progress{position:fixed;left:0;top:0;height:2px;width:100%;z-index:60}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2952c8,#5b2bb0 55%,#a01a5c);transition:width .1s linear}
+
+  .nav{
+    position:fixed;left:0;right:0;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:22px var(--pad);
+    transition:background .35s var(--ease),backdrop-filter .35s,border-color .35s,padding .35s var(--ease);
+    border-bottom:1px solid transparent;
+  }
+  .nav.is-stuck{
+    padding:14px var(--pad);
+    background:rgba(5,7,12,.72);
+    backdrop-filter:blur(14px) saturate(1.2);
+    border-bottom-color:var(--line);
+  }
+  .brand{
+    display:inline-flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--paper);
+    font-weight:900;letter-spacing:.02em;font-size:15px;
+  }
+  .brand span{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--dim);font-weight:400}
+  .nav nav{display:flex;gap:clamp(14px,2.2vw,34px)}
+  .nav nav a{
+    position:relative;color:var(--dim);text-decoration:none;
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    padding:6px 0;transition:color .25s;
+  }
+  .nav nav a::after{
+    content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;
+    background:linear-gradient(90deg,#2952c8,#a01a5c);transition:right .35s var(--ease);
+  }
+  .nav nav a:hover,.nav nav a.is-active{color:var(--paper)}
+  .nav nav a:hover::after,.nav nav a.is-active::after{right:0}
+
+  /* ---------------- 通用 section ---------------- */
+  main{position:relative;z-index:1}
+  .sec{
+    position:relative;
+    min-height:100vh;
+    padding:clamp(90px,14vh,150px) var(--pad) clamp(70px,10vh,120px);
+    display:flex;flex-direction:column;justify-content:center;
+    border-top:1px solid var(--line);
+  }
+  .sec:first-of-type{border-top:0}
+  .eyebrow{
+    margin:0 0 26px;font-family:var(--mono);font-size:11px;letter-spacing:.26em;
+    text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:14px;
+  }
+  .eyebrow::after{content:"";flex:1;max-width:180px;height:1px;background:var(--line)}
+
+  .h-xl{font-size:clamp(46px,11vw,150px);line-height:.86;letter-spacing:-.035em;margin:0;font-weight:900}
+  .h-2{font-size:clamp(30px,4.6vw,64px);line-height:.98;letter-spacing:-.03em;margin:0;font-weight:900}
+  .h-3{font-size:clamp(19px,2vw,25px);line-height:1.2;letter-spacing:-.01em;margin:0;font-weight:700;
+    color:var(--paper);
+    background:none;background-clip:border-box;-webkit-background-clip:border-box;
+    -webkit-text-fill-color:currentColor}
+  /* 小标题不跟渐变，避免小字上出现半截色块 */
+  .card .h-3,.row .h-3{color:var(--paper);-webkit-text-fill-color:currentColor;background:none}
+  .lead{max-width:46ch;font-size:clamp(14px,1.15vw,17px);line-height:1.85;color:rgba(233,241,251,.72);margin:0}
+
+  /* ---------------- 01 首屏 ---------------- */
+  .hero{min-height:100svh;overflow:hidden}
+  .hero .h-xl{max-width:16ch}
+  .hero .lead{margin-top:clamp(22px,3vh,36px)}
+  .hero-foot{
+    margin-top:clamp(34px,6vh,64px);display:flex;align-items:center;gap:18px;
+    color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  }
+  .hero-foot .arrow{
+    width:36px;height:36px;border:1px solid var(--line);border-radius:50%;
+    display:grid;place-items:center;color:var(--ice);
+    animation:bob 2.4s var(--ease) infinite;
+  }
+  .hero-foot .arrow svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  @keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+
+  /* ---------------- 02 关于 ---------------- */
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:start}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:clamp(30px,5vh,54px)}
+  .stat{border-top:1px solid var(--line);padding-top:12px}
+  .stat b{display:block;font-size:clamp(26px,3vw,40px);font-weight:900;letter-spacing:-.02em}
+  .stat span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+
+  /* ---------------- 03 作品 ---------------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(14px,1.6vw,22px);margin-top:clamp(32px,5vh,56px)}
+  .card{
+    position:relative;display:flex;flex-direction:column;gap:12px;
+    padding:clamp(20px,2vw,28px);min-height:210px;
+    border:1px solid var(--line);border-radius:2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    text-decoration:none;color:inherit;
+    transition:transform .5s var(--ease),border-color .35s,background .35s;
+  }
+  .card:hover{transform:translateY(-6px);border-color:rgba(188,220,255,.34);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+  .card .idx{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--dim)}
+  .card p{margin:0;font-size:13.5px;line-height:1.7;color:rgba(233,241,251,.6)}
+  .card .go{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ice)}
+  .card .go svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease)}
+  .card:hover .go svg{transform:translateX(4px)}
+
+  /* ---------------- 04 日志 ---------------- */
+  .timeline{margin-top:clamp(30px,5vh,52px);border-top:1px solid var(--line)}
+  .row{
+    display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:clamp(14px,2vw,32px);
+    align-items:baseline;padding:clamp(18px,2.4vh,28px) 0;border-bottom:1px solid var(--line);
+    text-decoration:none;color:inherit;transition:background .3s,padding-left .35s var(--ease);
+  }
+  .row:hover{background:rgba(255,255,255,.03);padding-left:10px}
+  .row time{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim)}
+  .row .tag{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+
+  /* ---------------- 05 联系 ---------------- */
+  .end{justify-content:space-between;gap:clamp(40px,8vh,80px)}
+  .end .h-2{margin:0 0 24px}
+  .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .links a{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:16px 18px;border:1px solid var(--line);border-radius:2px;
+    color:var(--paper);text-decoration:none;font-size:13.5px;
+    transition:border-color .3s,background .3s;
+  }
+  .links a:hover{border-color:rgba(188,220,255,.34);background:rgba(255,255,255,.045)}
+  .links a span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim)}
+  footer{
+    margin-top:clamp(50px,9vh,90px);padding-top:22px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
+  }
+
+  /* ---------------- 滚动渐显 ---------------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .reveal.is-in{opacity:1;transform:none}
+  .reveal[data-delay="1"]{transition-delay:.08s}
+  .reveal[data-delay="2"]{transition-delay:.16s}
+  .reveal[data-delay="3"]{transition-delay:.24s}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .hero-foot .arrow{animation:none}
+  }
+
+  /* ---------------- 窄屏 ---------------- */
+  @media (max-width:760px){
+    .split{grid-template-columns:1fr}
+    .nav nav{gap:14px}
+    .nav nav a{font-size:10px;letter-spacing:.14em}
+    .brand span{display:none}
+    .row{grid-template-columns:1fr;gap:6px}
+    .row .tag{justify-self:start}
+    .hero .h-xl{max-width:none}
+  }
 </style>
-<link rel="stylesheet" href="/assets/gtext.css" />
 </head>
 <body>
-  <!-- 空白首页：内容等你重新设计 -->
+
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#home">LINAO <span>VIRTUAL HOME</span></a>
+  <nav aria-label="页面导航">
+    <a href="#about">关于</a>
+    <a href="#works">作品</a>
+    <a href="#journal">日志</a>
+    <a href="#end">联系</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ================= 01 首屏 ================= -->
+  <section class="sec hero" id="home">
+    <p class="eyebrow reveal">01 — Index</p>
+    <h1 class="h-xl reveal" data-delay="1">LINAO<br />VIRTUAL HOME</h1>
+    <p class="lead reveal" data-delay="2">
+      占位文案。这里写一句你想让人记住的话，两行以内，别再长了。
+    </p>
+    <div class="hero-foot reveal" data-delay="3">
+      <span class="arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+      </span>
+      <span>向下滚动 / Scroll</span>
+    </div>
+  </section>
+
+  <!-- ================= 02 关于 ================= -->
+  <section class="sec" id="about">
+    <p class="eyebrow reveal">02 — About</p>
+    <div class="split">
+      <h2 class="h-2 reveal" data-delay="1">关于<br />这块地方</h2>
+      <div class="reveal" data-delay="2">
+        <p class="lead">
+          占位段落。可以说你是谁、在做什么、这个站为什么存在；两三句就够，
+          具体的东西交给下面的作品和日志。
+        </p>
+        <div class="stats">
+          <div class="stat"><b>03</b><span>Pages</span></div>
+          <div class="stat"><b>2026</b><span>Since</span></div>
+          <div class="stat"><b>&infin;</b><span>Notes</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 作品 ================= -->
+  <section class="sec" id="works">
+    <p class="eyebrow reveal">03 — Works</p>
+    <h2 class="h-2 reveal" data-delay="1">做过的东西</h2>
+    <div class="cards">
+      <a class="card reveal" data-delay="1" href="/posts/">
+        <span class="idx">A / 01</span>
+        <h3 class="h-3">博文</h3>
+        <p>占位说明：写点什么、写过什么。</p>
+        <span class="go">Read <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card reveal" data-delay="2" href="/gallery/">
+        <span class="idx">A / 02</span>
+        <h3 class="h-3">相册</h3>
+        <p>占位说明：随手拍的照片都放这。</p>
+        <span class="go">View <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card reveal" data-delay="3" href="/lab/">
+        <span class="idx">A / 03</span>
+        <h3 class="h-3">实验室</h3>
+        <p>占位说明：三维、交互、做着玩的实验。</p>
+        <span class="go">Open <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= 04 日志 ================= -->
+  <section class="sec" id="journal">
+    <p class="eyebrow reveal">04 — Journal</p>
+    <h2 class="h-2 reveal" data-delay="1">最近</h2>
+    <div class="timeline">
+      <a class="row reveal" data-delay="1" href="/posts/build-log/">
+        <time>2026.11</time>
+        <h3 class="h-3">占位标题：一条时间线</h3>
+        <span class="tag">日志</span>
+      </a>
+      <a class="row reveal" data-delay="2" href="/posts/air3s-teardown/">
+        <time>2026.11</time>
+        <h3 class="h-3">占位标题：另一条</h3>
+        <span class="tag">技术</span>
+      </a>
+      <a class="row reveal" data-delay="3" href="#journal">
+        <time>准备中</time>
+        <h3 class="h-3">占位标题：还没写的</h3>
+        <span class="tag">草稿</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= 05 联系 ================= -->
+  <section class="sec end" id="end">
+    <div>
+      <p class="eyebrow reveal">05 — Contact</p>
+      <h2 class="h-2 reveal" data-delay="1">说点什么</h2>
+      <p class="lead reveal" data-delay="2">占位文案：留个联系方式，或者一句邀请。</p>
+    </div>
+    <div>
+      <div class="links">
+        <a class="reveal" data-delay="1" href="/guestbook/">留言板 <span>&rarr;</span></a>
+        <a class="reveal" data-delay="2" href="mailto:hello@example.com">邮箱 <span>&rarr;</span></a>
+        <a class="reveal" data-delay="3" href="https://github.com/qqqqq4466QQ" target="_blank" rel="noopener">GitHub <span>&rarr;</span></a>
+      </div>
+      <footer>
+        <span>&copy; 2026 LINAO VIRTUAL HOME</span>
+        <span>中国 · 湖北</span>
+      </footer>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var items = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+
+  /* ---- 渐显：按滚动位置判定，不依赖 IntersectionObserver ---- */
+  function revealInView() {
+    var vh = window.innerHeight || 800;
+    for (var i = items.length - 1; i >= 0; i--) {
+      var el = items[i];
+      var r = el.getBoundingClientRect();
+      if (r.top < vh * 0.92 && r.bottom > 0) {
+        el.classList.add("is-in");
+        items.splice(i, 1);
+      }
+    }
+  }
+  if (reduce) {
+    items.forEach(function (el) { el.classList.add("is-in"); });
+    items.length = 0;
+  }
+
+  /* ---- 进度条 + 导航吸顶 + 当前区块 ---- */
+  var bar = document.getElementById("bar");
+  var nav = document.getElementById("nav");
+  var links = Array.prototype.slice.call(document.querySelectorAll(".nav nav a"));
+  var secs = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  var ticking = false;
+
+  function frame() {
+    ticking = false;
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = ((max > 0 ? h.scrollTop / max : 0) * 100).toFixed(2) + "%";
+    if (nav) nav.classList.toggle("is-stuck", h.scrollTop > 40);
+
+    var mid = h.scrollTop + h.clientHeight * 0.42;
+    var active = -1;
+    secs.forEach(function (s, k) { if (s && s.offsetTop <= mid) active = k; });
+    links.forEach(function (a, k) { a.classList.toggle("is-active", k === active); });
+
+    revealInView();
+  }
+  function onScroll() {
+    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  addEventListener("load", frame);
+  frame();
+  setTimeout(revealInView, 300);
+  setTimeout(revealInView, 1200);
+})();
+</script>
 </body>
 </html>
