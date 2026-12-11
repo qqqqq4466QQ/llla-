@@ -207,56 +207,73 @@ body.is-admin .shot-del{display:grid}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* =========================================================
-   DriftWall：几排照片横向漂，方向/速度各不同
-   去掉了标题、说明、分类、计数这些字，只剩照片
+   DriftWall（按 ReactBits 原实现移植成 vanilla）
+   - 5 条竖列，整面 3D 倾斜（rotateX 16° / rotateY -14°）
+   - 每列上下方向交替、速度按黄金比伪随机
+   - 鼠标移动整面轻微视差；指到哪张，那一列减速、那张浮起来
    ========================================================= */
 body{background:#05070c}
 main{padding:0}
-.wall{
-  position:fixed;inset:0;z-index:1;
-  display:flex;flex-direction:column;justify-content:center;
-  gap:clamp(8px,1.2vw,16px);
-  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+
+.dw{
+  position:fixed;inset:0;z-index:1;overflow:hidden;
+  perspective:1200px;perspective-origin:50% 50%;
+  --tile-w:200px;--tile-h:132px;--gap:18px;--radius:14px;
+  --lift:64px;--dim:.94;--overlay:#05070c;
+  mask-image:
+    radial-gradient(ellipse 78% 82% at 50% 46%,#000 var(--edge,40%),transparent 100%),
+    linear-gradient(to top,#000 var(--edge,40%),transparent 100%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 78% 82% at 50% 46%,#000 var(--edge,40%),transparent 100%),
+    linear-gradient(to top,#000 var(--edge,40%),transparent 100%);
+  mask-composite:intersect;-webkit-mask-composite:source-in;
 }
-.wall-row{overflow:hidden;width:100%}
-.wall-row.r1{--h:min(27vh,44vw,300px);--ar:4/3}
-.wall-row.r2{--h:min(19vh,32vw,210px);--ar:3/2}
-.wall-row.r3{--h:min(23vh,38vw,250px);--ar:5/4}
-.wall-row.r4{--h:min(15vh,26vw,168px);--ar:16/9}
-@media (max-width:760px){
-  .wall-row.r1{--h:20vh}
-  .wall-row.r2{--h:14vh}
-  .wall-row.r3{--h:17vh}
-  .wall-row.r4{--h:11vh}
-  .wall{gap:10px}
-}
-.wall-track{
-  display:flex;gap:clamp(8px,1.2vw,16px);width:max-content;
-  animation:drift var(--dur,60s) linear infinite;
+.dw-plane{
+  position:absolute;top:50%;left:50%;
+  display:flex;flex-direction:row;
+  transform-style:preserve-3d;transform-origin:50% 50%;
   will-change:transform;
 }
-.wall-row[data-dir="right"] .wall-track{animation-direction:reverse}
-@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-.wall:hover .wall-track{animation-play-state:paused}
-
-.wall-card{
-  position:relative;flex:none;overflow:hidden;
-  height:var(--h,240px);aspect-ratio:var(--ar,4/3);
-  border-radius:4px;background:#0b0f16;cursor:zoom-in;
+.dw-col{position:relative;width:calc(var(--tile-w) + var(--gap));transform-style:preserve-3d}
+.dw-track{display:flex;flex-direction:column;will-change:transform;transform-style:preserve-3d}
+.dw-tile{
+  position:relative;display:block;width:100%;
+  height:calc(var(--tile-h) + var(--gap));flex:0 0 auto;
+  outline:none;transform-style:preserve-3d;
 }
-.wall-card img{
-  display:block;width:100%;height:100%;object-fit:cover;
-  transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .4s;
+.dw-inner{
+  position:absolute;inset:calc(var(--gap) / 2);
+  display:block;border-radius:var(--radius);overflow:hidden;
+  background:#0b0b12;opacity:var(--dim);transform:translateZ(0);
+  cursor:zoom-in;
+  transition:transform .42s cubic-bezier(.22,1,.36,1),
+             opacity .42s cubic-bezier(.22,1,.36,1),
+             box-shadow .42s cubic-bezier(.22,1,.36,1);
 }
-.wall-card:hover img{transform:scale(1.045)}
-.wall-card::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+.dw-tile img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.92);
+  transition:filter .42s cubic-bezier(.22,1,.36,1);
+  user-select:none;-webkit-user-drag:none;
 }
-.wall-empty{
+.dw-overlay{
+  position:absolute;inset:0;background:var(--overlay);opacity:.16;
+  pointer-events:none;transition:opacity .42s cubic-bezier(.22,1,.36,1);
+}
+.dw-tile.is-active .dw-inner,
+.dw-tile:focus-visible .dw-inner{
+  opacity:1;transform:translateZ(var(--lift));
+  box-shadow:0 24px 60px -18px rgba(0,0,0,.7);
+}
+.dw-tile.is-active img,.dw-tile:focus-visible img{filter:saturate(1.05)}
+.dw-tile.is-active .dw-overlay,.dw-tile:focus-visible .dw-overlay{opacity:0}
+.dw-empty{
   position:fixed;inset:0;display:grid;place-items:center;margin:0;
   color:rgba(233,241,251,.4);font-size:13px;letter-spacing:.1em;
+}
+
+@media (max-width:760px){
+  .dw{--tile-w:122px;--tile-h:82px;--gap:12px;--radius:10px;--lift:36px}
 }
 
 /* 左上返回 / 右上站长按钮：只有图标 */
@@ -312,7 +329,9 @@ main{padding:0}
     <div class="queue" id="queue"></div>
   </section>
 
-  <div class="wall" id="wall" aria-label="相册：照片在漂"></div>
+  <div class="dw" id="dw" aria-label="相册">
+    <div class="dw-plane" id="dwPlane"></div>
+  </div>
 </main>
 
 <div class="lightbox" id="lightbox" data-open="false" role="dialog" aria-modal="true" aria-label="查看大图">
@@ -400,7 +419,7 @@ main{padding:0}
         render();
       })
       .catch(function (err) {
-        $("#wall").innerHTML = '<p class="wall-empty">照片暂时读不出来</p>';
+        $("#dwPlane").innerHTML = '<p class="dw-empty">照片暂时读不出来</p>';
         if (window.console) console.warn(err);
       });
   }
@@ -413,40 +432,141 @@ main{padding:0}
 
   var visible = [];
 
-  /* 四排漂移墙：高度按视口走，比例/速度/方向各不相同 */
-  var ROWS = [
-    { key: "r1", dur: 86, dir: "left",  step: 0 },
-    { key: "r2", dur: 64, dir: "right", step: 2 },
-    { key: "r3", dur: 74, dir: "left",  step: 3 },
-    { key: "r4", dur: 56, dir: "right", step: 1 }
-  ];
+  /* =========================================================
+     DriftWall：竖列 + 3D 倾斜 + 视差（ReactBits 原实现的 vanilla 版）
+     ========================================================= */
+  var NARROW = window.innerWidth < 760;
+  var DW = {
+    columns: NARROW ? 3 : 5,
+    speed: 42,        // px/s
+    variance: 0.45,
+    tilt: NARROW ? 10 : 16,
+    turn: NARROW ? -8 : -14,
+    roll: 0,
+    depth: 120, parallax: 0.6,
+    scale: NARROW ? 1.02 : 1.18,
+    pauseOnHover: false
+  };
+  var dwState = { cols: [], plane: null, raf: null, lastTs: 0, px: 0, py: 0, tx: 0, ty: 0, hoverCol: -1, activeTile: null };
 
-  function cardHTML(p) {
-    return '<div class="wall-card" data-id="' + esc(p.id) + '" role="button" tabindex="0">' +
-      '<img src="' + esc(p.src) + '" alt="' + esc(p.title || "") + '" loading="lazy" />' +
+  function tileHTML(p, col) {
+    return '<div class="dw-tile" data-col="' + col + '" data-id="' + esc(p.id) + '" role="button" tabindex="0">' +
+      '<span class="dw-inner"><img src="' + esc(p.src) + '" alt="' + esc(p.title || "") + '" loading="lazy" decoding="async" draggable="false" />' +
+        '<span class="dw-overlay" aria-hidden="true"></span></span>' +
       '<button class="shot-del" type="button" data-del="' + esc(p.id) + '" title="删除这张">' +
         '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>' +
       "</button></div>";
   }
 
+  // 每列的伪随机系数（黄金比），让速度各不相同又不随机跳动
+  function columnFactor(i, variance) {
+    var pseudo = ((i * 0.6180339887 + 0.35) % 1) * 2 - 1;
+    return 1 + variance * pseudo;
+  }
+
+  function buildWall() {
+    var plane = dwState.plane;
+    if (!plane) return;
+    var n = photos.length;
+    var cols = DW.columns;
+    var unit = 132 + 18; // 桌面默认，实际高度由 CSS 决定，循环里再量一次
+
+    plane.innerHTML = "";
+    dwState.cols = [];
+
+    for (var c = 0; c < cols; c++) {
+      var col = document.createElement("div");
+      col.className = "dw-col";
+
+      var track = document.createElement("div");
+      track.className = "dw-track";
+
+      // 每列 3 张，按 (i + c) 轮转，保证同一列里不重复同一张
+      var perCol = Math.max(3, n);
+      var tiles = [];
+      for (var k = 0; k < perCol; k++) tiles.push(photos[(c + k * 2) % n]);
+
+      // 复制足够多份，保证一屏填满且循环无缝
+      var copies = Math.max(2, Math.ceil((window.innerHeight * 1.6) / Math.max(unit, tiles.length * unit)) + 1);
+      var html = "";
+      for (var cp = 0; cp < copies; cp++) {
+        for (var t = 0; t < tiles.length; t++) html += tileHTML(tiles[t], c);
+      }
+      track.innerHTML = html;
+      col.appendChild(track);
+      plane.appendChild(col);
+
+      dwState.cols.push({ track: track, offset: 0, velocity: 0, copyHeight: unit * tiles.length, tilesPerCopy: tiles.length });
+    }
+
+    // 量真实尺寸，重置偏移
+    requestAnimationFrame(function () {
+      var gap = parseFloat(getComputedStyle(document.querySelector(".dw")).getPropertyValue("--gap")) || 18;
+      var tileH = parseFloat(getComputedStyle(document.querySelector(".dw")).getPropertyValue("--tile-h")) || 132;
+      unit = tileH + gap;
+      dwState.cols.forEach(function (col, i) {
+        var perCol2 = col.tilesPerCopy;
+        col.copyHeight = unit * perCol2;
+        col.offset = col.copyHeight * ((i * 0.37) % 1);
+        col.track.style.transform = "translate3d(0," + (-col.offset) + "px,0)";
+      });
+      startWall();
+    });
+  }
+
+  function startWall() {
+    if (dwState.raf) cancelAnimationFrame(dwState.raf);
+
+    var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    dwState.lastTs = 0;
+
+    function frame(ts) {
+      if (!dwState.lastTs) dwState.lastTs = ts;
+      var dt = Math.min(0.05, Math.max(0, (ts - dwState.lastTs) / 1000));
+      dwState.lastTs = ts;
+
+      // 指针视差（阻尼）
+      var maxTilt = DW.parallax * 8;
+      var tgx = dwState.px * maxTilt;
+      var tgy = -dwState.py * maxTilt;
+      var damp = 1 - Math.exp(-dt / 0.12);
+      dwState.tx += (tgx - dwState.tx) * damp;
+      dwState.ty += (tgy - dwState.ty) * damp;
+      dwState.plane.style.transform =
+        "translate(-50%,-50%) scale(" + DW.scale + ") " +
+        "rotateX(" + (DW.tilt + dwState.ty) + "deg) rotateY(" + (DW.turn + dwState.tx) + "deg) rotateZ(" + DW.roll + "deg) " +
+        "translateZ(" + (-DW.depth) + "px)";
+
+      if (!reduced) {
+        dwState.cols.forEach(function (col, i) {
+          var dirSign = 1;                                   // 整体向上漂
+          var altSign = i % 2 === 0 ? 1 : -1;                 // 列之间方向交替
+          var target = DW.speed * columnFactor(i, DW.variance) * dirSign * altSign;
+          if (dwState.hoverCol === i || (DW.pauseOnHover && dwState.hoverCol >= 0)) target = 0;
+
+          var ease = 1 - Math.exp(-dt / (target === 0 ? 0.16 : 0.28));
+          col.velocity += (target - col.velocity) * ease;
+
+          var next = col.offset + col.velocity * dt;
+          var ch = col.copyHeight || 1;
+          next = ((next % ch) + ch) % ch;
+          col.offset = next;
+          col.track.style.transform = "translate3d(0," + (-next) + "px,0)";
+        });
+      }
+      dwState.raf = requestAnimationFrame(frame);
+    }
+    dwState.raf = requestAnimationFrame(frame);
+  }
+
   function render() {
     visible = photos;
-    var wall = $("#wall");
+    var plane = dwState.plane;
     if (!photos.length) {
-      wall.innerHTML = '<p class="wall-empty">还没有照片</p>';
+      if (plane) plane.innerHTML = '<p class="dw-empty">还没有照片</p>';
       return;
     }
-    wall.innerHTML = ROWS.map(function (row) {
-      // 每排从不同照片、不同顺序开始，重复感弱一点
-      var seq = photos.slice(row.step % photos.length).concat(photos.slice(0, row.step % photos.length));
-      if (row.step % 2) seq = seq.slice().reverse();
-      var reps = Math.max(3, Math.ceil(12 / Math.max(1, seq.length)));
-      var items = [];
-      for (var k = 0; k < reps; k++) items = items.concat(seq);
-      var half = items.map(cardHTML).join("");
-      return '<div class="wall-row ' + row.key + '" data-dir="' + row.dir + '">' +
-        '<div class="wall-track" style="--dur:' + row.dur + 's">' + half + half + "</div></div>";
-    }).join("");
+    buildWall();
   }
 
   /* ---------------- 灯箱 ---------------- */
@@ -475,20 +595,47 @@ main{padding:0}
     photos.forEach(function (p, k) { if (String(p.id) === String(id)) i = k; });
     if (i >= 0) openLB(i);
   }
-  $("#wall").addEventListener("click", function (e) {
-    if (e.target.closest("[data-del]")) return;
-    var card = e.target.closest(".wall-card");
-    if (!card) return;
-    e.preventDefault();
-    openById(card.dataset.id);
-  });
-  $("#wall").addEventListener("keydown", function (e) {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    var card = e.target.closest(".wall-card");
-    if (!card) return;
-    e.preventDefault();
-    openById(card.dataset.id);
-  });
+  var dw = $("#dw");
+  if (dw) {
+    dw.addEventListener("click", function (e) {
+      if (e.target.closest("[data-del]")) return;
+      var tile = e.target.closest(".dw-tile");
+      if (!tile) return;
+      openById(tile.dataset.id);
+    });
+    dw.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tile = e.target.closest(".dw-tile");
+      if (!tile) return;
+      e.preventDefault();
+      openById(tile.dataset.id);
+    });
+
+    // 指针：整面视差 + 指到哪列，那列减速
+    dw.addEventListener("pointermove", function (e) {
+      var r = dw.getBoundingClientRect();
+      dwState.px = (e.clientX - r.left) / r.width - 0.5;
+      dwState.py = (e.clientY - r.top) / r.height - 0.5;
+
+      var hit = document.elementFromPoint(e.clientX, e.clientY);
+      var tile = hit && hit.closest ? hit.closest(".dw-tile") : null;
+      if (!tile) return;
+      if (dwState.hoverCol !== Number(tile.dataset.col)) {
+        dwState.hoverCol = Number(tile.dataset.col);
+      }
+      if (dwState.activeTile !== tile) {
+        if (dwState.activeTile) dwState.activeTile.classList.remove("is-active");
+        tile.classList.add("is-active");
+        dwState.activeTile = tile;
+      }
+    });
+    dw.addEventListener("pointerleave", function () {
+      dwState.px = 0; dwState.py = 0;
+      dwState.hoverCol = -1;
+      if (dwState.activeTile) dwState.activeTile.classList.remove("is-active");
+      dwState.activeTile = null;
+    });
+  }
   $("#lbClose").addEventListener("click", closeLB);
   $("#lbPrev").addEventListener("click", function () { show(current - 1); });
   $("#lbNext").addEventListener("click", function () { show(current + 1); });
@@ -684,7 +831,7 @@ main{padding:0}
   });
 
   /* ---------------- 删除 ---------------- */
-  $("#wall").addEventListener("click", function (e) {
+  $("#dw").addEventListener("click", function (e) {
     var btn = e.target.closest("[data-del]");
     if (!btn) return;
     e.preventDefault();
@@ -713,6 +860,7 @@ main{padding:0}
   });
 
   /* ---------------- 启动 ---------------- */
+  dwState.plane = document.getElementById("dwPlane");
   if (adminToken) {
     // 记住的口令先校验一次，失效就静默退出
     verifyToken(adminToken).then(function (ok) {
