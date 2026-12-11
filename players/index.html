@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#05070c" />
+<meta name="description" content="My Favourite Player" />
+<title>My Favourite Player · LINAO VIRTUAL HOME</title>
+<style>
+  @font-face{
+    font-family:"Geist";
+    src:url("/assets/fonts/geist-sans.woff2") format("woff2");
+    font-weight:100 900;font-style:normal;font-display:swap;
+  }
+  :root{
+    --ink:#05070c;
+    --line:rgba(255,255,255,.12);
+    --dim:rgba(233,241,251,.55);
+    --pad:clamp(20px,6vw,96px);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:#fff}
+  body{
+    font-family:"Geist","PingFang SC","Microsoft YaHei UI",sans-serif;
+    min-height:100vh;padding:clamp(84px,12vh,130px) var(--pad) clamp(60px,10vh,110px);
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 背景一层极淡的网格 */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:88px 88px;
+    mask-image:radial-gradient(120% 100% at 50% 0%,#000 30%,transparent 100%);
+  }
+  .back{
+    position:fixed;left:18px;top:16px;z-index:10;width:38px;height:38px;
+    display:grid;place-items:center;border-radius:50%;
+    border:1px solid rgba(255,255,255,.16);background:rgba(5,7,12,.6);
+    color:#fff;text-decoration:none;backdrop-filter:blur(8px);
+    transition:border-color .25s,transform .25s;
+  }
+  .back:hover{border-color:rgba(255,255,255,.45);transform:translateY(-1px)}
+  .back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  header{position:relative;z-index:1;max-width:1180px;margin:0 auto clamp(34px,6vh,64px)}
+  h1{
+    margin:0;font-size:clamp(38px,7vw,96px);line-height:.92;letter-spacing:-.035em;font-weight:800;
+    background-image:linear-gradient(90deg,#a9c6ff 0%,#6f9bff 22%,#a06cf0 56%,#ef8fb0 84%,#ffc6da 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+
+  .grid{
+    position:relative;z-index:1;max-width:1180px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:clamp(14px,1.6vw,22px);
+  }
+  .card{
+    position:relative;overflow:hidden;
+    aspect-ratio:4/5;padding:clamp(20px,2vw,28px);
+    display:flex;flex-direction:column;justify-content:flex-end;
+    border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+    text-decoration:none;color:inherit;
+    transition:transform .55s var(--ease),border-color .35s,background .35s;
+  }
+  .card:hover{transform:translateY(-6px);border-color:rgba(188,220,255,.4);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02))}
+  .num{
+    position:absolute;right:-.06em;top:-.18em;
+    font-size:clamp(120px,16vw,190px);font-weight:800;line-height:1;letter-spacing:-.06em;
+    color:rgba(255,255,255,.06);
+    transition:color .45s var(--ease),transform .55s var(--ease);
+  }
+  .card:hover .num{color:rgba(169,198,255,.16);transform:translateY(-4px)}
+  .name{margin:0;font-size:clamp(22px,2.4vw,30px);font-weight:700;letter-spacing:-.02em}
+  .meta{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:var(--dim)}
+  .note{
+    margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);
+    font-size:13px;line-height:1.7;color:rgba(233,241,251,.62);
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<a class="back" href="../" aria-label="回到首页">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
+</a>
+
+<header>
+  <h1>My Favourite Player</h1>
+</header>
+
+<!--
+  每张卡片 = 一个 .card
+  改内容只动这里：号码 / 名字 / 位置·球队 / 一句话
+-->
+<div class="grid">
+
+  <article class="card">
+    <span class="num" aria-hidden="true">10</span>
+    <h2 class="name">Messi</h2>
+    <p class="meta">Forward · Inter Miami</p>
+    <p class="note">左脚，低重心，球像粘在脚上。</p>
+  </article>
+
+  <article class="card">
+    <span class="num" aria-hidden="true">22</span>
+    <h2 class="name">Kaká</h2>
+    <p class="meta">Attacking Midfielder · AC Milan</p>
+    <p class="note">大步带球，直线冲到禁区，干净得像风。</p>
+  </article>
+
+  <article class="card">
+    <span class="num" aria-hidden="true">8</span>
+    <h2 class="name">Iniesta</h2>
+    <p class="meta">Midfielder · Barcelona</p>
+    <p class="note">不跑最快的，但总在最该出现的地方。</p>
+  </article>
+
+  <article class="card">
+    <span class="num" aria-hidden="true">10</span>
+    <h2 class="name">Modrić</h2>
+    <p class="meta">Midfielder · Real Madrid</p>
+    <p class="note">外脚背一拨，整场比赛的节奏就变了。</p>
+  </article>
+
+</div>
+
+</body>
+</html>
