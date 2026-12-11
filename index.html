@@ -68,8 +68,7 @@
      ========================================================= */
   .ldr{
     position:fixed;inset:0;z-index:90;overflow:hidden;
-    --y1:100vh;   /* 上半块的下边界 */
-    --y2:0vh;     /* 下半块的上边界 */
+    --open:0vh;   /* 中缝张开的高度（0 → 50vh */
     background:#0a0a0a;
   }
   .ldr.is-done{display:none}
@@ -87,10 +86,10 @@
     mix-blend-mode:normal;
   }
   .ldr_box{position:absolute;inset:0;background:rgba(243,231,0,.06);will-change:clip-path}
-  /* 上半块：从顶部到 --y1 */
-  .ldr_box.clon1{clip-path:polygon(0 0,100% 0,100% var(--y1),0 var(--y1));z-index:2}
-  /* 下半块：从 --y2 到底部 */
-  .ldr_box.clon2{clip-path:polygon(0 var(--y2),100% var(--y2),100% 100%,0 100%);z-index:1}
+  /* 上半块：顶到中缝（中缝随 --open 往上退） */
+  .ldr_box.clon1{clip-path:polygon(0 0,100% 0,100% calc(50% - var(--open)),0 calc(50% - var(--open)));z-index:2}
+  /* 下半块：中缝到底（中缝随 --open 往下退） */
+  .ldr_box.clon2{clip-path:polygon(0 calc(50% + var(--open)),100% calc(50% + var(--open)),100% 100%,0 100%);z-index:1}
 
   /* 巨号字：3 条切片 */
   .ldr_logo{
@@ -336,14 +335,13 @@
         }, "+=.15");
 
         // ④ 黄色遮罩从中间上下揭开（clip-path 变量），纸同时展开
-        tl.to(ldr, { "--y1": "0vh", duration: 1.35, ease: "power4.inOut" }, ">-.15");
-        tl.to(ldr, { "--y2": "100vh", duration: 1.35, ease: "power4.inOut" }, "<");
-        tl.to(paper, { clipPath: "inset(0% 0% 0% 0%)", scaleY: 1, duration: 1.35, ease: "power4.inOut" }, "<");
+        tl.to(ldr, { "--open": "50vh", duration: 1.15, ease: "power2.inOut" }, "-=.35");
+        tl.to(paper, { clipPath: "inset(0% 0% 0% 0%)", scaleY: 1, duration: 1.15, ease: "power2.inOut" }, "<");
 
         // ⑤ 撤掉加载页
         tl.add(done, "+=.05");
 
-        if (freeze) tl.pause(1.25);
+        if (freeze) tl.pause(parseFloat(params.get("t") || "1.25"));
       }
     })();
   </script>
