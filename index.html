@@ -120,7 +120,8 @@
   }
   .eyebrow::after{content:"";flex:1;max-width:180px;height:1px;background:var(--line)}
 
-  .h-xl{font-size:clamp(46px,11vw,150px);line-height:.86;letter-spacing:-.035em;margin:0;font-weight:900}
+  .h-xl{font-size:clamp(46px,11vw,150px);line-height:.86;letter-spacing:-.035em;margin:0;font-weight:900;
+    will-change:background-position;transform:translateZ(0);backface-visibility:hidden}
   .h-2{font-size:clamp(30px,4.6vw,64px);line-height:.98;letter-spacing:-.03em;margin:0;font-weight:900}
   .h-3{font-size:clamp(19px,2vw,25px);line-height:1.2;letter-spacing:-.01em;margin:0;font-weight:700;
     color:var(--paper);
