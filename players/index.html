@@ -129,6 +129,11 @@
   }
   .holo:hover .holo__edge,.holo.is-live .holo__edge{opacity:1}
 
+  @media (max-width:760px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .holo__name{font-size:16px;padding:34px 12px 12px}
+  }
+
   @media (prefers-reduced-motion: reduce){
     .holo{transition:none;transform:none}
     .holo__foil,.holo__glare,.holo__art{transition:none}
@@ -182,6 +187,46 @@
     <div class="holo__face">
       <img class="holo__art" src="../assets/players/neymar.webp" alt="Neymar" draggable="false" />
       <h2 class="holo__name">Neymar</h2>
+      <span class="holo__foil" aria-hidden="true"></span>
+      <span class="holo__glare" aria-hidden="true"></span>
+      <span class="holo__edge" aria-hidden="true"></span>
+    </div>
+  </article>
+
+  <article class="holo" tabindex="0" aria-label="Lamine Yamal">
+    <div class="holo__face">
+      <img class="holo__art" src="../assets/players/yamal.webp" alt="Lamine Yamal" draggable="false" />
+      <h2 class="holo__name">Yamal</h2>
+      <span class="holo__foil" aria-hidden="true"></span>
+      <span class="holo__glare" aria-hidden="true"></span>
+      <span class="holo__edge" aria-hidden="true"></span>
+    </div>
+  </article>
+
+  <article class="holo" tabindex="0" aria-label="Marcus Rashford">
+    <div class="holo__face">
+      <img class="holo__art" style="--zoom:1.18" src="../assets/players/rashford.webp" alt="Marcus Rashford" draggable="false" />
+      <h2 class="holo__name">Rashford</h2>
+      <span class="holo__foil" aria-hidden="true"></span>
+      <span class="holo__glare" aria-hidden="true"></span>
+      <span class="holo__edge" aria-hidden="true"></span>
+    </div>
+  </article>
+
+  <article class="holo" tabindex="0" aria-label="Kevin De Bruyne">
+    <div class="holo__face">
+      <img class="holo__art" style="--zoom:1.25" src="../assets/players/debruyne.webp" alt="Kevin De Bruyne" draggable="false" />
+      <h2 class="holo__name">De Bruyne</h2>
+      <span class="holo__foil" aria-hidden="true"></span>
+      <span class="holo__glare" aria-hidden="true"></span>
+      <span class="holo__edge" aria-hidden="true"></span>
+    </div>
+  </article>
+
+  <article class="holo" tabindex="0" aria-label="Eden Hazard">
+    <div class="holo__face">
+      <img class="holo__art" style="--zoom:1.18" src="../assets/players/hazard.webp" alt="Eden Hazard" draggable="false" />
+      <h2 class="holo__name">Hazard</h2>
       <span class="holo__foil" aria-hidden="true"></span>
       <span class="holo__glare" aria-hidden="true"></span>
       <span class="holo__edge" aria-hidden="true"></span>
