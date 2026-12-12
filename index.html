@@ -94,6 +94,17 @@
   }
   .card-btn:hover{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.1);transform:translateY(-1px)}
 
+  /* 手机用的浮动名片按钮 */
+  .card-fab{
+    display:none;position:fixed;left:50%;bottom:20px;z-index:60;
+    transform:translateX(-50%);
+    align-items:center;padding:12px 22px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.22);
+    background:rgba(11,17,25,.88);backdrop-filter:blur(12px);
+    font-family:"Geist",Helvetica,Arial,sans-serif;font-size:13.5px;font-weight:500;
+    box-shadow:0 14px 34px -16px rgba(0,0,0,.95);
+  }
+
   /* 吊牌：整块从顶部滑下来 */
   #lanyard-stage{
     position:fixed;inset:0;z-index:30;
@@ -134,21 +145,13 @@
   @media (max-width:760px){
     .gn-link{padding:7px 10px;font-size:10px;letter-spacing:.12em}
     .nav-right{gap:8px}
-    /* 手机：按钮挪到底部浮动，别挤导航 */
-    .card-btn{
-      position:fixed;left:50%;bottom:20px;z-index:40;
-      transform:translateX(-50%);
-      padding:11px 20px;font-size:13.5px;
-      background:rgba(11,17,25,.86);backdrop-filter:blur(12px);
-      border-color:rgba(255,255,255,.24);
-      box-shadow:0 12px 30px -14px rgba(0,0,0,.9);
-    }
-    .card-btn:hover{transform:translateX(-50%) translateY(-1px)}
+    /* 手机：导航里那个藏起来，用底部浮动按钮 */
+    .card-btn{display:none}
+    .card-fab{display:inline-flex}
   }
 
   @media (max-width:620px){
     .gn-link{padding:6px 7px;font-size:9px;letter-spacing:.05em}
-    .card-btn{padding:7px 10px;font-size:11px}
     .brand{font-size:11.5px}
     .nav{padding:14px 14px}
   }
@@ -297,7 +300,7 @@
 
   /* ---- MaskedHeading：文字本身就是遮罩，字里是亮着的球场 ---- */
   .mh-text{
-    position:absolute;left:0;right:0;top:40%;z-index:1;margin:0;
+    position:absolute;left:0;right:0;top:32%;z-index:1;margin:0;
     transform:translateY(-50%);
     text-align:center;
     font-family:"Geist","Helvetica Neue",Arial,sans-serif;
@@ -314,9 +317,10 @@
   }
   .mh-text.is-in{opacity:1;translate:0 0}
   .about::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-    background:radial-gradient(72% 46% at 50% 46%,rgba(3,5,9,.86) 0%,rgba(3,5,9,.55) 46%,rgba(3,5,9,0) 78%)}
+    background:radial-gradient(74% 48% at 50% 34%,rgba(3,5,9,.88) 0%,rgba(3,5,9,.58) 46%,rgba(3,5,9,0) 80%)}
   @media (max-width:900px){
-    .mh-text{font-size:clamp(36px,13vw,110px);top:33%}
+    .mh-text{font-size:clamp(36px,13vw,110px);top:34%}
+    .about::after{background:radial-gradient(90% 40% at 50% 34%,rgba(3,5,9,.9) 0%,rgba(3,5,9,.62) 48%,rgba(3,5,9,0) 82%)}
   }
   @media (prefers-reduced-motion: reduce){
     .mh-text{transition:none;opacity:1;translate:0 0}
@@ -426,6 +430,7 @@
 </header>
 
 <div id="lanyard-stage" class="is-stowed" aria-label="名片" aria-hidden="true"></div>
+<button class="card-fab" id="cardFab" type="button"><span class="shiny">Name Card</span></button>
 
 <main id="top">
 
@@ -898,8 +903,9 @@
      three.js / lanyard.js 都是点了才加载
      ========================================================= */
   var cardBtn = document.getElementById("cardBtn");
+  var cardFab = document.getElementById("cardFab");
   var lanyardStage = document.getElementById("lanyard-stage");
-  if (cardBtn && lanyardStage) {
+  if ((cardBtn || cardFab) && lanyardStage) {
     var cardHandle = null, cardOpen = false, cardLoading = null;
 
     function loadLanyard() {
@@ -922,9 +928,9 @@
       return cardLoading;
     }
 
-    cardBtn.addEventListener("click", function () {
+    function toggleCard() {
       cardOpen = !cardOpen;
-      cardBtn.setAttribute("aria-pressed", String(cardOpen));
+      if (cardBtn) cardBtn.setAttribute("aria-pressed", String(cardOpen));
       lanyardStage.classList.toggle("is-stowed", !cardOpen);
       lanyardStage.setAttribute("aria-hidden", String(!cardOpen));
 
@@ -951,7 +957,10 @@
           intro: true
         });
       }).catch(function () {});
-    });
+    }
+
+    if (cardBtn) cardBtn.addEventListener("click", toggleCard);
+    if (cardFab) cardFab.addEventListener("click", toggleCard);
   }
 
   /* =========================================================
