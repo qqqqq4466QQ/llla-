@@ -297,7 +297,7 @@
 
   /* ---- MaskedHeading：文字本身就是遮罩，字里是亮着的球场 ---- */
   .mh-text{
-    position:absolute;left:0;right:0;top:50%;z-index:1;margin:0;
+    position:absolute;left:0;right:0;top:40%;z-index:1;margin:0;
     transform:translateY(-50%);
     text-align:center;
     font-family:"Geist","Helvetica Neue",Arial,sans-serif;
@@ -316,7 +316,7 @@
   .about::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
     background:radial-gradient(72% 46% at 50% 46%,rgba(3,5,9,.86) 0%,rgba(3,5,9,.55) 46%,rgba(3,5,9,0) 78%)}
   @media (max-width:900px){
-    .mh-text{font-size:clamp(36px,13vw,110px);top:38%}
+    .mh-text{font-size:clamp(36px,13vw,110px);top:33%}
   }
   @media (prefers-reduced-motion: reduce){
     .mh-text{transition:none;opacity:1;translate:0 0}
